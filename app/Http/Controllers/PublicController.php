@@ -41,12 +41,31 @@ class PublicController extends Controller
         $clSeason    = Standing::seasons('CL')->first();
         $clStandings = $clSeason ? Standing::tableFor((int) $clSeason, 'CL') : collect();
 
-        // Матчи дня (АПЛ + ЛЧ): сначала по турниру, внутри — по времени.
-        $todayMatches = LeagueMatch::today()
-            ->orderBy('kickoff_at')
-            ->get()
-            ->sortBy(fn ($m) => LeagueMatch::COMP_ORDER[$m->competition_code] ?? 9)
-            ->groupBy('competition_code');
+        /*
+         | Матчи дня = весь тур АПЛ + ЛЧ (league_matches)
+         |           + матчи «Ливерпуля» из расписания (fixtures) из любого турнира.
+         | Один и тот же матч может быть в обеих таблицах — убираем дубли
+         | по external_id (id football-data одинаковый) или по паре команд.
+         */
+        [$dayFrom, $dayTo] = LeagueMatch::todayRange();
+
+        $league = LeagueMatch::whereBetween('kickoff_at', [$dayFrom, $dayTo])->get();
+
+        $seenIds   = $league->pluck('external_id')->filter()->all();
+        $seenPairs = $league->map(fn ($m) => mb_strtolower($m->home_team . '|' . $m->away_team))->all();
+
+        $club = Fixture::whereBetween('kickoff_at', [$dayFrom, $dayTo])->get()
+            ->reject(fn ($f) => ($f->external_id && in_array($f->external_id, $seenIds))
+                || in_array(mb_strtolower($f->home_team . '|' . $f->away_team), $seenPairs));
+
+        $compOrder = ['АПЛ' => 0, 'Лига чемпионов' => 1];
+
+        // В блоке — только матчи «Ливерпуля». Тур АПЛ/ЛЧ из league_matches
+        // нужен лишь как более свежий источник счёта (обновление каждые 10 минут).
+        $todayMatches = $league->concat($club)
+            ->filter(fn ($m) => str_contains(mb_strtolower($m->home_team . ' ' . $m->away_team), 'liverpool'))
+            ->sortBy(fn ($m) => [$compOrder[$m->competitionName()] ?? 2, $m->kickoff_at?->timestamp ?? 0])
+            ->groupBy(fn ($m) => $m->competitionName());
 
         return view('public.home', array_merge([
             'todayMatches'  => $todayMatches,
