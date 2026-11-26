@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FixtureController as AdminFixtureController;
+use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
@@ -15,11 +17,9 @@ use Illuminate\Support\Facades\Route;
 /* ---------------- Публичная часть ---------------- */
 Route::get('/', [PublicController::class, 'home'])->name('home');
 
-// Статьи (сущность Post). Привязка {post} — по slug (getRouteKeyName в модели).
 Route::get('/articles', [PublicController::class, 'posts'])->name('posts.index');
 Route::get('/articles/{post}', [PublicController::class, 'postShow'])->name('posts.show');
 
-// Новости
 Route::get('/news/{slug}', [PublicController::class, 'show'])->name('article.show');
 Route::get('/category/{slug}', [PublicController::class, 'category'])->name('category');
 
@@ -28,6 +28,7 @@ Route::get('/fixtures/international', [PublicController::class, 'internationalFi
 Route::get('/fixtures', [PublicController::class, 'fixtures'])->name('fixtures');
 Route::get('/table', [PublicController::class, 'table'])->name('table');
 Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
+Route::get('/players', [PublicController::class, 'players'])->name('players');
 
 // SEO
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -52,7 +53,6 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('articles/{article:id}/unpublish', [ArticleController::class, 'unpublish'])->name('articles.unpublish');
     Route::delete('articles/{article:id}', [ArticleController::class, 'destroy'])->name('articles.destroy');
 
-    // Статьи (авторские). Привязка {post} — по slug, как в модели.
     Route::get('posts', [PostController::class, 'index'])->name('posts');
     Route::get('posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('posts', [PostController::class, 'store'])->name('posts.store');
@@ -74,9 +74,17 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::put('fixtures/{fixture}', [AdminFixtureController::class, 'update'])->name('fixtures.update');
     Route::delete('fixtures/{fixture}', [AdminFixtureController::class, 'destroy'])->name('fixtures.destroy');
 
+    // Игроки
+    Route::get('players', [AdminPlayerController::class, 'index'])->name('players');
+    Route::post('players/sync', [AdminPlayerController::class, 'sync'])->name('players.sync');
+    Route::put('players/{player}', [AdminPlayerController::class, 'update'])->name('players.update');
+
     Route::get('api-football', [ApiFootballController::class, 'index'])->name('apifootball');
     Route::put('api-football', [ApiFootballController::class, 'update'])->name('apifootball.update');
     Route::post('api-football/test', [ApiFootballController::class, 'test'])->name('apifootball.test');
+
+    Route::get('seo', [SeoController::class, 'edit'])->name('seo');
+    Route::put('seo', [SeoController::class, 'update'])->name('seo.update');
 
     Route::get('settings', [SettingController::class, 'edit'])->name('settings');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

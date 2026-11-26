@@ -26,6 +26,9 @@ Schedule::command('standings:sync')->dailyAt('23:30');
 // Трансферы — раз в день (у API-Football 100 запросов в сутки).
 Schedule::command('transfers:sync')->dailyAt('05:00');
 
+// Состав — раз в день (1 запрос к API-Football + 1 к football-data).
+Schedule::command('players:sync')->dailyAt('04:30');
+
 // Матчи дня (АПЛ + ЛЧ) — каждые 10 минут, чтобы счёт и статус были свежими.
 // Один запрос; лимит football-data.org — 10 запросов в минуту.
 Schedule::command('matches:today')->everyTenMinutes()->withoutOverlapping();

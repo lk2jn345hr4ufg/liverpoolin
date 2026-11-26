@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\Fixture;
 use App\Models\LeagueMatch;
+use App\Models\Player;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Standing;
@@ -331,6 +332,30 @@ class PublicController extends Controller
             'countOut'   => (clone $baseT)->where('direction', 'out')->count(),
             'categories' => Category::ordered()->get(),
         ], $this->seo('transfers')));
+    }
+
+    /* ==================== ИГРОКИ ==================== */
+
+    public function players()
+    {
+        $groups = config('players.groups', []);
+
+        $all = Player::active()
+            ->orderByRaw('number IS NULL, number')
+            ->orderBy('name')
+            ->get();
+
+        // Линии в порядке из конфига, пустые не показываем.
+        $byGroup = collect($groups)
+            ->map(fn ($label, $key) => $all->where('position_group', $key)->values())
+            ->filter(fn ($list) => $list->isNotEmpty());
+
+        return view('public.players', array_merge([
+            'byGroup'    => $byGroup,
+            'groups'     => $groups,
+            'total'      => $all->where('position_group', '!=', 'coach')->count(),
+            'categories' => Category::ordered()->get(),
+        ], $this->seo('players')));
     }
 
     /* -------- SEO -------- */

@@ -9,6 +9,7 @@
             <a href="{{ route('fixtures.international') }}" class="{{ request()->routeIs('fixtures.international') ? 'on' : '' }}">Еврокубки</a>
             <a href="{{ route('table') }}" class="{{ request()->routeIs('table') ? 'on' : '' }}">Таблица</a>
             <a href="{{ route('transfers') }}" class="{{ request()->routeIs('transfers') ? 'on' : '' }}">Трансферы</a>
+            <a href="{{ route('players') }}" class="{{ request()->routeIs('players') ? 'on' : '' }}">Игроки</a>
         </nav>
     </div>
 </header>

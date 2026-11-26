@@ -15,14 +15,15 @@ class SitemapController extends Controller
         $urls[] = ['loc' => route('home'), 'freq' => 'hourly', 'pri' => '1.0'];
         $urls[] = ['loc' => route('posts.index'), 'freq' => 'daily', 'pri' => '0.7'];
         $urls[] = ['loc' => route('fixtures'), 'freq' => 'daily', 'pri' => '0.7'];
+        $urls[] = ['loc' => route('fixtures.international'), 'freq' => 'daily', 'pri' => '0.6'];
         $urls[] = ['loc' => route('table'), 'freq' => 'daily', 'pri' => '0.7'];
         $urls[] = ['loc' => route('transfers'), 'freq' => 'daily', 'pri' => '0.6'];
+        $urls[] = ['loc' => route('players'), 'freq' => 'weekly', 'pri' => '0.7'];
 
         foreach (Category::ordered()->get() as $c) {
             $urls[] = ['loc' => route('category', $c->slug), 'freq' => 'daily', 'pri' => '0.6'];
         }
 
-        // Новости
         Article::published()->get()->each(function (Article $a) use (&$urls) {
             $urls[] = [
                 'loc'     => route('article.show', $a),
@@ -32,7 +33,6 @@ class SitemapController extends Controller
             ];
         });
 
-        // Авторские статьи
         Post::published()->get()->each(function (Post $p) use (&$urls) {
             $urls[] = [
                 'loc'     => route('posts.show', $p),

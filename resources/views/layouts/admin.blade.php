@@ -61,9 +61,11 @@
 
         <div class="grp">Данные</div>
         <a href="{{ route('admin.fixtures') }}" class="{{ str_starts_with($r,'admin.fixtures')?'active':'' }}">Матчи</a>
+        <a href="{{ route('admin.players') }}" class="{{ str_starts_with($r,'admin.players')?'active':'' }}">Игроки</a>
         <a href="{{ route('admin.apifootball') }}" class="{{ str_starts_with($r,'admin.apifootball')?'active':'' }}">API-Football</a>
 
         <div class="grp">Система</div>
+        <a href="{{ route('admin.seo') }}" class="{{ str_starts_with($r,'admin.seo')?'active':'' }}">SEO / Мета-теги</a>
         <a href="{{ route('admin.settings') }}" class="{{ $r==='admin.settings'?'active':'' }}">Настройки</a>
 
         <div class="sep"></div>
