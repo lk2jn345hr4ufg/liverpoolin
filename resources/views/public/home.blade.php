@@ -165,9 +165,10 @@
                             <span class="{{ ! $f->isHome() ? 'us' : '' }}">{{ $f->away_team }}</span>
                             <div class="cp">{{ $f->competitionName() }}</div>
                         </div>
-                        <div class="sc {{ $o === 'win' ? 'w' : ($o === 'draw' ? 'd' : 'l') }}">
+                        <a class="sc {{ $o === 'win' ? 'w' : ($o === 'draw' ? 'd' : 'l') }}"
+                           href="{{ route('match.show', $f->matchSlug()) }}" title="Статистика матча">
                             {{ $f->home_score }}:{{ $f->away_score }}
-                        </div>
+                        </a>
                     </div>
                 @empty
                     <div class="none">За последний месяц сыгранных матчей нет.</div>

@@ -29,6 +29,7 @@ Route::get('/fixtures', [PublicController::class, 'fixtures'])->name('fixtures')
 Route::get('/table', [PublicController::class, 'table'])->name('table');
 Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
 Route::get('/players', [PublicController::class, 'players'])->name('players');
+Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
 
 // SEO
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

@@ -57,6 +57,8 @@
         .m .comp{font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
         .m .side{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
         .m .side .kick .ko{align-items:flex-end}
+        .statlink{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--red);white-space:nowrap}
+        .statlink:hover{text-decoration:underline}
         .flag{font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:99px;white-space:nowrap}
         .flag.h{background:#eaf1ff;color:#2b4d8f} .flag.a{background:#f3efe8;color:#7a6a58}
         .flag.pp{background:#fee2e2;color:#991b1b} .flag.nx{background:var(--gold);color:var(--wine-2)}
@@ -181,7 +183,7 @@
                         <div class="teams">
                             <span class="t {{ $f->isHome() ? 'us' : '' }}">{{ $f->home_team }}</span>
                             @if($f->hasResult())
-                                <span class="sc">{{ $f->home_score }}:{{ $f->away_score }}</span>
+                                <a class="sc" href="{{ route('match.show', $f->matchSlug()) }}" title="Статистика матча">{{ $f->home_score }}:{{ $f->away_score }}</a>
                             @else
                                 <span class="vs">—</span>
                             @endif
@@ -194,7 +196,11 @@
                     </div>
 
                     <div class="side">
-                        <div class="kick">@include('public.partials.kickoff', ['f' => $f])</div>
+                        @if($f->hasResult())
+                            <a class="statlink" href="{{ route('match.show', $f->matchSlug()) }}">Статистика →</a>
+                        @else
+                            <div class="kick">@include('public.partials.kickoff', ['f' => $f])</div>
+                        @endif
                         @if($f->status === 'postponed')
                             <span class="flag pp">Перенесён</span>
                         @elseif($isNext)

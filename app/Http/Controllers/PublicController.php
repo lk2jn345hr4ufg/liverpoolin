@@ -334,6 +334,35 @@ class PublicController extends Controller
         ], $this->seo('transfers')));
     }
 
+    /* ==================== СТРАНИЦА МАТЧА ==================== */
+
+    public function match(string $slug)
+    {
+        $id = Fixture::idFromSlug($slug);
+        abort_if($id === null, 404);
+
+        $f = Fixture::findOrFail($id);
+
+        // Канонический адрес — 301 со старого/неполного слага.
+        if ($slug !== $f->matchSlug()) {
+            return redirect()->route('match.show', $f->matchSlug(), 301);
+        }
+
+        $s = $f->stats ?? [];
+
+        $score = $f->hasResult() ? "{$f->home_score}:{$f->away_score}" : '—';
+        $date  = $f->venueKickoff()?->isoFormat('D MMMM YYYY') ?? '';
+
+        return view('public.match', [
+            'f'               => $f,
+            's'               => $s,
+            'categories'      => Category::ordered()->get(),
+            'metaTitle'       => "{$f->home_team} {$score} {$f->away_team} — статистика матча, {$date} | LiverpoolIn",
+            'metaDescription' => "{$f->home_team} — {$f->away_team}, {$f->competitionName()}, {$date}. "
+                . 'Счёт, голы, карточки, составы и статистика матча.',
+        ]);
+    }
+
     /* ==================== ИГРОКИ ==================== */
 
     public function players()

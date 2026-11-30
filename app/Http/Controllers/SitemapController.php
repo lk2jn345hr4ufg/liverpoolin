@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Fixture;
 use App\Models\Post;
 
 class SitemapController extends Controller
@@ -41,6 +42,17 @@ class SitemapController extends Controller
                 'pri'     => '0.8',
             ];
         });
+
+        // Страницы сыгранных матчей.
+        Fixture::whereNotNull('home_score')->orderByDesc('kickoff_at')->limit(200)->get()
+            ->each(function (Fixture $f) use (&$urls) {
+                $urls[] = [
+                    'loc'     => route('match.show', $f->matchSlug()),
+                    'lastmod' => optional($f->stats_synced_at ?? $f->updated_at)->toAtomString(),
+                    'freq'    => 'monthly',
+                    'pri'     => '0.5',
+                ];
+            });
 
         $xml = view('sitemap', compact('urls'))->render();
 

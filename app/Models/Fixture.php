@@ -10,7 +10,9 @@ class Fixture extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'kickoff_at' => 'datetime',
+        'kickoff_at'      => 'datetime',
+        'stats'           => 'array',
+        'stats_synced_at' => 'datetime',
     ];
 
     /** Ключевые слова еврокубков / международных клубных турниров. */
@@ -124,6 +126,26 @@ class Fixture extends Model
         $their = $this->isHome() ? $this->away_score : $this->home_score;
 
         return $our > $their ? 'win' : ($our === $their ? 'draw' : 'loss');
+    }
+
+    /* -------- Страница матча -------- */
+
+    /** ЧПУ: «123-liverpool-arsenal-2026-11-29». Число впереди — якорь для поиска. */
+    public function matchSlug(): string
+    {
+        $tail = Str::slug($this->home_team . ' ' . $this->away_team . ' ' . ($this->kickoff_at?->toDateString() ?? ''));
+
+        return $this->id . ($tail !== '' ? '-' . $tail : '');
+    }
+
+    public static function idFromSlug(string $slug): ?int
+    {
+        return preg_match('/^(\d+)/', $slug, $m) ? (int) $m[1] : null;
+    }
+
+    public function hasStats(): bool
+    {
+        return ! empty($this->stats);
     }
 
     /* -------- Часовой пояс стадиона -------- */
