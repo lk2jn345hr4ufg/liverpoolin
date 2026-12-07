@@ -9,6 +9,30 @@ class Category extends Model
 {
     protected $guarded = [];
 
+    /* Названия и описания категорий на других языках — в lang/<язык>/site.php по slug. */
+    public function getNameAttribute($value)
+    {
+        return $this->localized('categories', $value);
+    }
+
+    public function getDescriptionAttribute($value)
+    {
+        return $this->localized('category_desc', $value);
+    }
+
+    private function localized(string $group, $value)
+    {
+        if (app()->getLocale() === config('locales.default', 'ru')) {
+            return $value;
+        }
+
+        $map = trans("site.$group");
+
+        return is_array($map) && filled($map[$this->attributes['slug'] ?? ''] ?? null)
+            ? $map[$this->attributes['slug']]
+            : $value;
+    }
+
     public function articles()
     {
         return $this->hasMany(Article::class);

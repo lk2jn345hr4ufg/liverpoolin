@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
     @include('public.partials.head', ['title' => $metaTitle])
     <style>
@@ -83,14 +83,14 @@
 
 <div class="page">
     <div class="crumbs">
-        <a href="{{ route('fixtures') }}">Расписание</a> ·
+        <a href="{{ route('fixtures') }}">{{ __('site.nav.fixtures') }}</a> ·
         {{ $f->competitionName() }}
     </div>
 
     {{-- ============ Табло ============ --}}
     <section class="score">
         <div class="comp">
-            {{ $f->competitionName() }}@if(! empty($s['round'])) · {{ $s['round'] }}@elseif($f->matchday) · {{ $f->matchday }}-й тур@endif
+            {{ $f->competitionName() }}@if($f->matchday) · {{ __('site.match.matchday', ['n' => $f->matchday]) }}@elseif(! empty($s['round']) && app()->getLocale() === 'ru') · {{ $s['round'] }}@endif
         </div>
 
         <div class="row">
@@ -101,10 +101,10 @@
             <div>
                 <div class="res">{{ $f->hasResult() ? $f->home_score . ':' . $f->away_score : '—:—' }}</div>
                 @if(isset($s['halftime']['home']) && $s['halftime']['home'] !== null)
-                    <div class="ht">1-й тайм {{ $s['halftime']['home'] }}:{{ $s['halftime']['away'] }}</div>
+                    <div class="ht">{{ __('site.match.ht', ['score' => $s['halftime']['home'] . ':' . $s['halftime']['away']]) }}</div>
                 @endif
                 @if(isset($s['penalty']['home']) && $s['penalty']['home'] !== null)
-                    <div class="ht">пенальти {{ $s['penalty']['home'] }}:{{ $s['penalty']['away'] }}</div>
+                    <div class="ht">{{ __('site.match.pens', ['score' => $s['penalty']['home'] . ':' . $s['penalty']['away']]) }}</div>
                 @endif
             </div>
             <div class="tm">
@@ -116,25 +116,29 @@
         <div class="meta">
             @if($vk)<span>📅 {{ $vk->isoFormat('dd, D MMMM YYYY, HH:mm') }} ({{ $f->venueCityLabel() }})</span>@endif
             @if(! empty($s['venue']) || $f->venue)<span>🏟 {{ $s['venue'] ?? $f->venue }}</span>@endif
-            @if(! empty($s['referee']))<span>👤 Судья: {{ $s['referee'] }}</span>@endif
-            @if(! empty($s['attendance']))<span>👥 {{ number_format($s['attendance'], 0, ',', ' ') }} зрителей</span>@endif
+            @if(! empty($s['referee']))<span>👤 {{ __('site.match.referee', ['name' => $s['referee']]) }}</span>@endif
+            @if(! empty($s['attendance']))<span>👥 {{ __('site.match.attendance', ['n' => number_format($s['attendance'], 0, ',', ' ')]) }}</span>@endif
         </div>
 
+        @if($f->lfc_url)
+            <div class="meta"><a href="{{ $f->lfc_url }}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">{{ __('site.match.lfc_centre') }}</a></div>
+        @endif
+
         @if($outcome)
-            <span class="out {{ $outcome }}">{{ ['win' => 'Победа «Ливерпуля»', 'draw' => 'Ничья', 'loss' => 'Поражение «Ливерпуля»'][$outcome] }}</span>
+            <span class="out {{ $outcome }}">{{ __('site.match.' . $outcome) }}</span>
         @endif
     </section>
 
     @if(! $f->hasResult())
-        <div class="empty note">Матч ещё не сыгран. Статистика появится после финального свистка.</div>
+        <div class="empty note">{{ __('site.match.not_played') }}</div>
     @elseif(! $f->hasStats())
-        <div class="empty note">Статистика этого матча ещё загружается — обычно в течение нескольких часов после окончания игры.</div>
+        <div class="empty note">{{ __('site.match.loading') }}</div>
     @else
 
         {{-- ============ Хронология ============ --}}
         @if(! empty($s['events']))
             <section class="block">
-                <h2>Ход матча</h2>
+                <h2>{{ __('site.match.timeline') }}</h2>
                 <div class="bd">
                     @foreach($s['events'] as $e)
                         @php
@@ -142,13 +146,13 @@
                             $detail = $e['detail'] ?? '';
                             $isGoal = $type === 'Goal' && $detail !== 'Missed Penalty';
                             [$icon, $text, $sub] = match (true) {
-                                $type === 'Goal' && $detail === 'Missed Penalty' => ['✖', $e['player'], 'незабитый пенальти'],
-                                $type === 'Goal' => ['⚽', $e['player'] . ($detail === 'Own Goal' ? ' (автогол)' : ($detail === 'Penalty' ? ' (пен.)' : '')),
-                                                     ! empty($e['assist']) ? 'пас: ' . $e['assist'] : null],
+                                $type === 'Goal' && $detail === 'Missed Penalty' => ['✖', $e['player'], __('site.match.missed_pen')],
+                                $type === 'Goal' => ['⚽', $e['player'] . ($detail === 'Own Goal' ? __('site.match.own_goal') : ($detail === 'Penalty' ? __('site.match.pen') : '')),
+                                                     ! empty($e['assist']) ? __('site.match.assist', ['name' => $e['assist']]) : null],
                                 $type === 'Card' && (str_contains($detail, 'Red') || str_contains($detail, 'Second Yellow'))
-                                    => ['🟥', $e['player'], str_contains($detail, 'Second Yellow') ? 'вторая жёлтая' : null],
+                                    => ['🟥', $e['player'], str_contains($detail, 'Second Yellow') ? __('site.match.second_yellow') : null],
                                 $type === 'Card' => ['🟨', $e['player'], null],
-                                $type === 'subst' => ['🔁', $e['player'] . ' ⇄ ' . ($e['assist'] ?? ''), 'замена'],
+                                $type === 'subst' => ['🔁', $e['player'] . ' ⇄ ' . ($e['assist'] ?? ''), __('site.match.sub')],
                                 default => ['📺', 'VAR', $detail],
                             };
                             $cell = '<span>' . $icon . '</span> <span class="who">' . e($text) . '</span>'
@@ -166,12 +170,12 @@
 
         {{-- ============ Статистика ============ --}}
         @php
-            $rows = collect(config('matchstats.labels', []))
+            $rows = collect(app()->getLocale() === 'ru' ? config('matchstats.labels', []) : array_merge(config('matchstats.labels', []), trans('site.stats')))
                 ->filter(fn ($label, $key) => array_key_exists($key, $s['stats']['home'] ?? []) || array_key_exists($key, $s['stats']['away'] ?? []));
         @endphp
         @if($rows->isNotEmpty())
             <section class="block">
-                <h2>Статистика</h2>
+                <h2>{{ __('site.match.stats') }}</h2>
                 <div class="bd">
                     @foreach($rows as $key => $label)
                         @php
@@ -200,7 +204,7 @@
         {{-- ============ Составы ============ --}}
         @if(! empty($s['lineups']))
             <section class="block">
-                <h2>Составы</h2>
+                <h2>{{ __('site.match.lineups') }}</h2>
                 <div class="lineups">
                     @foreach(['home' => $f->home_team, 'away' => $f->away_team] as $side => $teamName)
                         @php $lu = $s['lineups'][$side] ?? null; @endphp
@@ -208,7 +212,7 @@
                             <h3>{{ $teamName }}</h3>
                             @if($lu)
                                 <div class="fm">
-                                    {{ collect([$lu['formation'] ? 'Схема ' . $lu['formation'] : null, $lu['coach'] ? 'Тренер: ' . $lu['coach'] : null])->filter()->implode(' · ') }}
+                                    {{ collect([$lu['formation'] ? __('site.match.formation', ['f' => $lu['formation']]) : null, $lu['coach'] ? __('site.match.coach', ['name' => $lu['coach']]) : null])->filter()->implode(' · ') }}
                                 </div>
                                 <ol>
                                     @foreach($lu['start'] as $p)
@@ -216,7 +220,7 @@
                                     @endforeach
                                 </ol>
                                 @if(! empty($lu['subs']))
-                                    <div class="subs">Запасные</div>
+                                    <div class="subs">{{ __('site.match.subs') }}</div>
                                     <ol>
                                         @foreach($lu['subs'] as $p)
                                             <li><b>{{ $p['number'] }}</b>{{ $p['name'] }}</li>
@@ -224,7 +228,7 @@
                                     </ol>
                                 @endif
                             @else
-                                <div class="fm">Состав недоступен</div>
+                                <div class="fm">{{ __('site.match.lineup_na') }}</div>
                             @endif
                         </div>
                     @endforeach
@@ -234,7 +238,7 @@
 
         @if(empty($s['events']) && $rows->isEmpty() && empty($s['lineups']))
             <div class="empty note">
-                Подробная статистика по этому матчу недоступна в нашем источнике данных — показаны счёт и основная информация.
+                {{ __('site.match.no_details') }}
             </div>
         @endif
     @endif

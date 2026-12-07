@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
     @include('public.partials.head', [
         'title'       => $post->title . ' — LiverpoolIn',
@@ -61,7 +61,7 @@
                     <span class="tag" style="background:{{ $post->category->color }}">{{ $post->category->name }}</span>
                 </a>
             @else
-                <span class="tag" style="background:var(--red)">Статья</span>
+                <span class="tag" style="background:var(--red)">{{ __('site.posts.kicker') }}</span>
             @endif
 
             <h1>{{ $post->title }}</h1>
@@ -77,7 +77,7 @@
         </div>
     </article>
 
-    <a class="back" href="{{ route('posts.index') }}">← Ко всем статьям</a>
+    <a class="back" href="{{ route('posts.index') }}">{{ __('site.posts.back') }}</a>
 </div>
 
 @include('public.partials.footer')

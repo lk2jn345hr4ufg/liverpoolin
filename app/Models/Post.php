@@ -2,12 +2,32 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Post extends Model
 {
+    use HasTranslations;
+
+    public const TRANSLATABLE = ['title' => 'title', 'excerpt' => 'excerpt', 'body' => 'body'];
+
     protected $guarded = [];
+
+    public function getTitleAttribute($value)
+    {
+        return $this->translated('title', $value);
+    }
+
+    public function getExcerptAttribute($value)
+    {
+        return $this->translated('excerpt', $value);
+    }
+
+    public function getBodyAttribute($value)
+    {
+        return $this->translated('body', $value);
+    }
 
     protected $casts = [
         'published_at' => 'datetime',

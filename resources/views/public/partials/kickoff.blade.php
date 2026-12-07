@@ -17,13 +17,13 @@
         $vtz = $f->venueTimezone();
     @endphp
     <span class="ko {{ ! empty($compact) ? 'compact' : '' }}">
-        <span class="ko-venue" title="Время по месту проведения">🏟 {{ $vk->format('H:i') }} <small>{{ $f->venueCityLabel() }}</small></span>
+        <span class="ko-venue" title="{{ __('site.kickoff.venue_title') }}">🏟 {{ $vk->format('H:i') }} <small>{{ $f->venueCityLabel() }}</small></span>
         <span class="ko-user"
               data-user-time="{{ $f->kickoff_at->copy()->utc()->toIso8601String() }}"
               data-venue-tz="{{ $vtz }}"
               data-venue-date="{{ $vk->toDateString() }}"
-              title="Время в вашем часовом поясе">🕑 <span class="ko-t">{{ $f->kickoff_at->copy()->utc()->format('H:i') }}</span> <small>у вас</small></span>
+              title="{{ __('site.kickoff.user_title') }}">🕑 <span class="ko-t">{{ $f->kickoff_at->copy()->utc()->format('H:i') }}</span> <small>{{ __('site.kickoff.at_you') }}</small></span>
     </span>
 @else
-    <span class="ko"><span class="ko-venue">Время уточняется</span></span>
+    <span class="ko"><span class="ko-venue">{{ __('site.kickoff.tbc') }}</span></span>
 @endif

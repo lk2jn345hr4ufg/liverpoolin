@@ -21,7 +21,9 @@ class Standing extends Model
 
     public static function compName(string $code): string
     {
-        return self::COMP_NAMES[$code] ?? $code;
+        $map = trans('site.comp_codes');
+
+        return (is_array($map) ? ($map[$code] ?? null) : null) ?? self::COMP_NAMES[$code] ?? $code;
     }
 
     /** Зоны таблицы — для подсветки (актуально для АПЛ). */

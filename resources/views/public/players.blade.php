@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    @include('public.partials.head', ['title' => 'Игроки ФК «Ливерпуль» — LiverpoolIn'])
+    @include('public.partials.head', ['title' => __('site.players.title')])
     <style>
         .page{max-width:1120px;margin:0 auto;padding:0 20px 40px}
         .pagehead{padding:30px 0 6px}
@@ -41,21 +41,20 @@
 
 <div class="page">
     <div class="pagehead">
-        <h1>Игроки «Ливерпуля»</h1>
+        <h1>{{ __('site.players.h1') }}</h1>
         <p class="intro">
-            Состав ФК «Ливерпуль» на текущий сезон
-            @if($total) — {{ $total }} {{ trans_choice('игрок|игрока|игроков', $total) }}@endif.
-            Номера, возраст и гражданство игроков.
+            {{ __('site.players.intro') }}
+            @if($total) — {{ trans_choice('site.players.count', $total, ['count' => $total]) }}@endif.
+            {{ __('site.players.intro2') }}
         </p>
     </div>
 
     @if($byGroup->isEmpty())
         <div class="empty" style="margin-top:20px">
-            Состав пока не загружен. Запустите синхронизацию: <code>php artisan players:sync</code>
-            или кнопку «Обновить состав» в админке.
+            {{ __('site.players.empty') }}
         </div>
     @else
-        <nav class="jump" aria-label="Линии">
+        <nav class="jump" aria-label="{{ __('site.players.lines') }}">
             @foreach($byGroup as $key => $list)
                 @if($key !== 'coach')
                     <a class="chip" href="#line-{{ $key }}">{{ $groups[$key] }}</a>
@@ -81,7 +80,7 @@
                             <div>
                                 <div class="nm">{{ $c->displayName() }}</div>
                                 <div class="mt">
-                                    {{ collect([$c->nationalityRu(), $c->currentAge() ? $c->currentAge() . ' ' . trans_choice('год|года|лет', $c->currentAge()) : null])->filter()->implode(' · ') }}
+                                    {{ collect([$c->nationalityLabel(), $c->currentAge() ? trans_choice('site.players.age', $c->currentAge(), ['count' => $c->currentAge()]) : null])->filter()->implode(' · ') }}
                                 </div>
                             </div>
                         </div>
@@ -102,8 +101,8 @@
                                     <div class="nm">{{ $p->displayName() }}</div>
                                     <div class="mt">
                                         {{ collect([
-                                            $p->currentAge() ? $p->currentAge() . ' ' . trans_choice('год|года|лет', $p->currentAge()) : null,
-                                            $p->nationalityRu(),
+                                            $p->currentAge() ? trans_choice('site.players.age', $p->currentAge(), ['count' => $p->currentAge()]) : null,
+                                            $p->nationalityLabel(),
                                         ])->filter()->implode(' · ') ?: '—' }}
                                     </div>
                                 </div>

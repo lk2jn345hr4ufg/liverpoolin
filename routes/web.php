@@ -15,21 +15,24 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /* ---------------- Публичная часть ---------------- */
-Route::get('/', [PublicController::class, 'home'])->name('home');
+// Язык (ru / uk / kk) — из ?lang=, cookie или браузера. Админка остаётся на русском.
+Route::middleware(\App\Http\Middleware\SetLocale::class)->group(function () {
+    Route::get('/', [PublicController::class, 'home'])->name('home');
 
-Route::get('/articles', [PublicController::class, 'posts'])->name('posts.index');
-Route::get('/articles/{post}', [PublicController::class, 'postShow'])->name('posts.show');
+    Route::get('/articles', [PublicController::class, 'posts'])->name('posts.index');
+    Route::get('/articles/{post}', [PublicController::class, 'postShow'])->name('posts.show');
 
-Route::get('/news/{slug}', [PublicController::class, 'show'])->name('article.show');
-Route::get('/category/{slug}', [PublicController::class, 'category'])->name('category');
+    Route::get('/news/{slug}', [PublicController::class, 'show'])->name('article.show');
+    Route::get('/category/{slug}', [PublicController::class, 'category'])->name('category');
 
-Route::get('/fixtures/international', [PublicController::class, 'internationalFixtures'])
-    ->name('fixtures.international');
-Route::get('/fixtures', [PublicController::class, 'fixtures'])->name('fixtures');
-Route::get('/table', [PublicController::class, 'table'])->name('table');
-Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
-Route::get('/players', [PublicController::class, 'players'])->name('players');
-Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
+    Route::get('/fixtures/international', [PublicController::class, 'internationalFixtures'])
+        ->name('fixtures.international');
+    Route::get('/fixtures', [PublicController::class, 'fixtures'])->name('fixtures');
+    Route::get('/table', [PublicController::class, 'table'])->name('table');
+    Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
+    Route::get('/players', [PublicController::class, 'players'])->name('players');
+    Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
+});
 
 // SEO
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -74,6 +77,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('fixtures/{fixture}/edit', [AdminFixtureController::class, 'edit'])->name('fixtures.edit');
     Route::put('fixtures/{fixture}', [AdminFixtureController::class, 'update'])->name('fixtures.update');
     Route::delete('fixtures/{fixture}', [AdminFixtureController::class, 'destroy'])->name('fixtures.destroy');
+    Route::post('fixtures/{fixture}/load-stats', [AdminFixtureController::class, 'loadStats'])->name('fixtures.loadStats');
 
     // Игроки
     Route::get('players', [AdminPlayerController::class, 'index'])->name('players');

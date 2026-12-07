@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    @include('public.partials.head', ['title' => 'Статьи — LiverpoolIn', 'description' => 'Авторские статьи, обзоры и аналитика о «Ливерпуле».'])
+    @include('public.partials.head', ['title' => __('site.posts.title') . ' — LiverpoolIn', 'description' => __('site.posts.intro')])
     <style>
         .page{max-width:1120px;margin:0 auto;padding:0 20px}
         .pagehead{padding:30px 0 6px}
@@ -27,8 +27,8 @@
 
 <div class="page">
     <div class="pagehead">
-        <h1>Статьи</h1>
-        <p class="intro">Авторские обзоры, аналитика и колонки о «Ливерпуле».</p>
+        <h1>{{ __('site.posts.title') }}</h1>
+        <p class="intro">{{ __('site.posts.intro') }}</p>
     </div>
 
     @if($posts->isNotEmpty())
@@ -42,7 +42,7 @@
                         @endif
                     </div>
                     <div class="body">
-                        <span class="kicker">Статья</span>
+                        <span class="kicker">{{ __('site.posts.kicker') }}</span>
                         <h3>{{ $p->title }}</h3>
                         <p class="ex">{{ \Illuminate\Support\Str::limit($p->excerpt ?: strip_tags($p->body), 120) }}</p>
                         <span class="time">{{ $p->published_at?->isoFormat('D MMM YYYY') }}</span>
@@ -54,7 +54,7 @@
         <div class="pager">{{ $posts->links() }}</div>
     @else
         <div class="empty" style="margin-top:26px">
-            Статьи скоро появятся. Загляните позже.
+            {{ __('site.posts.empty') }}
         </div>
     @endif
 </div>

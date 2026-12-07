@@ -67,11 +67,21 @@ class Fixture extends Model
 
     public function competitionName(): string
     {
-        if (blank($this->competition)) {
-            return 'Матч';
+        return self::compLabel($this->competition);
+    }
+
+    /** Название турнира на текущем языке сайта (lang/<язык>/site.php → comp). */
+    public static function compLabel(?string $competition): string
+    {
+        if (blank($competition)) {
+            return __('site.match_word');
         }
 
-        return self::COMPETITION_NAMES[$this->competition] ?? $this->competition;
+        $map = trans('site.comp');
+
+        return (is_array($map) ? ($map[$competition] ?? null) : null)
+            ?? self::COMPETITION_NAMES[$competition]
+            ?? $competition;
     }
 
     public function isInternational(): bool
@@ -187,7 +197,11 @@ class Fixture extends Model
             return 'UTC';
         }
 
-        return config("venues.cities.$tz") ?? str_replace('_', ' ', Str::afterLast($tz, '/'));
+        $cities = trans('site.cities');
+
+        return (is_array($cities) ? ($cities[$tz] ?? null) : null)
+            ?? config("venues.cities.$tz")
+            ?? str_replace('_', ' ', Str::afterLast($tz, '/'));
     }
 
     /** Время начала по месту проведения (копия, исходная дата не меняется). */

@@ -59,13 +59,21 @@ class PublicController extends Controller
             ->reject(fn ($f) => ($f->external_id && in_array($f->external_id, $seenIds))
                 || in_array(mb_strtolower($f->home_team . '|' . $f->away_team), $seenPairs));
 
-        $compOrder = ['АПЛ' => 0, 'Лига чемпионов' => 1];
+        // Порядок турниров — по исходному (английскому) названию, чтобы не зависеть от языка.
+        $compRank = function ($m) {
+            $c = mb_strtolower((string) $m->competition);
+            return match (true) {
+                str_contains($c, 'premier league') => 0,
+                str_contains($c, 'champions league') => 1,
+                default => 2,
+            };
+        };
 
         // В блоке — только матчи «Ливерпуля». Тур АПЛ/ЛЧ из league_matches
         // нужен лишь как более свежий источник счёта (обновление каждые 10 минут).
         $todayMatches = $league->concat($club)
             ->filter(fn ($m) => str_contains(mb_strtolower($m->home_team . ' ' . $m->away_team), 'liverpool'))
-            ->sortBy(fn ($m) => [$compOrder[$m->competitionName()] ?? 2, $m->kickoff_at?->timestamp ?? 0])
+            ->sortBy(fn ($m) => [$compRank($m), $m->kickoff_at?->timestamp ?? 0])
             ->groupBy(fn ($m) => $m->competitionName());
 
         return view('public.home', array_merge([
@@ -121,9 +129,11 @@ class PublicController extends Controller
             'articles'   => $articles,
             'categories' => Category::ordered()->get(),
         ], [
-            'metaTitle'       => "{$category->name} — новости «Ливерпуля» | LiverpoolIn",
-            'metaDescription' => "Материалы «Ливерпуля» в категории «{$category->name}»: "
-                . ($category->description ?: 'свежие новости и статьи по теме.'),
+            'metaTitle'       => __('site.category.meta_title', ['name' => $category->name]),
+            'metaDescription' => __('site.category.meta_desc', [
+                'name' => $category->name,
+                'desc' => $category->description ?: __('site.category.meta_fallback'),
+            ]),
         ]));
     }
 
@@ -171,9 +181,11 @@ class PublicController extends Controller
 
         $meta = $this->seo('fixtures');
         if ($next) {
-            $meta['metaDescription'] .= ' Ближайший матч: '
-                . $next->home_team . ' — ' . $next->away_team
-                . ($next->kickoff_at ? ', ' . $next->kickoff_at->isoFormat('D MMMM') : '') . '.';
+            $meta['metaDescription'] .= __('site.fixtures.next_meta', [
+                'home' => $next->home_team,
+                'away' => $next->away_team,
+                'date' => $next->kickoff_at ? ', ' . $next->kickoff_at->isoFormat('D MMMM') : '',
+            ]);
         }
 
         return view('public.fixtures', array_merge([
@@ -183,8 +195,8 @@ class PublicController extends Controller
             'nextFixture'  => $next,
             'stats'        => $this->summarise($ordered),
             'categories'   => Category::ordered()->get(),
-            'title'        => 'Расписание',
-            'intro'        => 'Матчи «Ливерпуля»: ближайшие сверху, сыгранные ниже. Время — по месту проведения и в вашем часовом поясе.',
+            'title'        => __('site.fixtures.title'),
+            'intro'        => __('site.fixtures.intro'),
             'isIntl'       => false,
             'seasons'      => collect(),
             'activeSeason' => null,
@@ -240,8 +252,8 @@ class PublicController extends Controller
             'nextFixture'  => $nextIntl,
             'stats'        => $this->summarise($filtered),
             'categories'   => Category::ordered()->get(),
-            'title'        => 'Международные матчи',
-            'intro'        => 'Еврокубки «Ливерпуля». Время — по месту проведения и в вашем часовом поясе.',
+            'title'        => __('site.fixtures.euro_title'),
+            'intro'        => __('site.fixtures.euro_intro'),
             'isIntl'       => true,
             'seasons'      => $seasons,
             'activeSeason' => $activeSeason,
@@ -285,7 +297,7 @@ class PublicController extends Controller
 
         $meta = $this->seo('standings');
         if ($code === 'PL' && $lfc) {
-            $meta['metaDescription'] .= " Сейчас «Ливерпуль» на {$lfc->position}-м месте, {$lfc->points} очк.";
+            $meta['metaDescription'] .= __('site.table.lfc_place', ['pos' => $lfc->position, 'pts' => $lfc->points]);
         }
 
         return view('public.table', array_merge([
@@ -324,7 +336,7 @@ class PublicController extends Controller
             'transfers'  => $transfers,
             'grouped'    => $transfers->groupBy(fn ($t) => $t->transfer_date
                 ? $t->transfer_date->isoFormat('MMMM YYYY')
-                : 'Дата неизвестна'),
+                : __('site.transfers.date_unknown')),
             'seasons'    => $seasons,
             'season'     => $season ? (int) $season : null,
             'dir'        => in_array($dir, ['in', 'out'], true) ? $dir : null,
@@ -357,9 +369,12 @@ class PublicController extends Controller
             'f'               => $f,
             's'               => $s,
             'categories'      => Category::ordered()->get(),
-            'metaTitle'       => "{$f->home_team} {$score} {$f->away_team} — статистика матча, {$date} | LiverpoolIn",
-            'metaDescription' => "{$f->home_team} — {$f->away_team}, {$f->competitionName()}, {$date}. "
-                . 'Счёт, голы, карточки, составы и статистика матча.',
+            'metaTitle'       => __('site.match.meta_title', [
+                'home' => $f->home_team, 'score' => $score, 'away' => $f->away_team, 'date' => $date,
+            ]),
+            'metaDescription' => __('site.match.meta_desc', [
+                'home' => $f->home_team, 'away' => $f->away_team, 'comp' => $f->competitionName(), 'date' => $date,
+            ]),
         ]);
     }
 
@@ -367,7 +382,10 @@ class PublicController extends Controller
 
     public function players()
     {
-        $groups = config('players.groups', []);
+        // Порядок линий — из конфига, подписи — на текущем языке.
+        $groups = collect(config('players.groups', []))
+            ->map(fn ($label, $key) => trans("site.groups.$key") !== "site.groups.$key" ? trans("site.groups.$key") : $label)
+            ->all();
 
         $all = Player::active()
             ->orderByRaw('number IS NULL, number')
@@ -392,6 +410,14 @@ class PublicController extends Controller
     private function seo(string $key): array
     {
         $cfg = config("seo.$key", []);
+
+        // Не основной язык: тексты из lang/<язык>/site.php → seo (админка SEO — для русского).
+        if (app()->getLocale() !== config('locales.default', 'ru')) {
+            $t = trans("site.seo.$key");
+            if (is_array($t) && ! empty($t['title'])) {
+                return ['metaTitle' => $t['title'], 'metaDescription' => $t['description'] ?? ''];
+            }
+        }
 
         $title = Setting::get("seo.$key.title") ?: ($cfg['title'] ?? 'LiverpoolIn');
         $desc  = Setting::get("seo.$key.description") ?: ($cfg['description'] ?? '');
@@ -455,7 +481,7 @@ class PublicController extends Controller
     private function groupByMonth($fixtures)
     {
         return $fixtures->groupBy(function ($f) {
-            return $f->kickoff_at ? $f->kickoff_at->isoFormat('MMMM YYYY') : 'Дата уточняется';
+            return $f->kickoff_at ? $f->kickoff_at->isoFormat('MMMM YYYY') : __('site.fixtures.date_tbc');
         });
     }
 

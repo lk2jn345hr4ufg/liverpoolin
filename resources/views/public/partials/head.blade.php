@@ -1,30 +1,41 @@
 {{-- Общие стили и SEO-мета публичной части.
-     Подключение: @include('public.partials.head', [
-         'title' => '...',
-         'description' => '...',   // опционально
-         'image' => '...',         // опционально, для Open Graph
-         'canonical' => '...',     // опционально
-     ]) --}}
+     Приоритет источников заголовка/описания:
+       1) metaTitle / metaDescription (из контроллера — шаблоны config/seo.php)
+       2) title / description (переданы во @include на странице)
+       3) значения по умолчанию --}}
 @php
-    $metaTitle = $title ?? 'LiverpoolIn — новости «Ливерпуля»';
-    $metaDesc  = $description ?? 'Новости, расписание, турнирная таблица и трансферы «Ливерпуля» — на русском, каждый день.';
-    $metaDesc  = \Illuminate\Support\Str::limit(trim(strip_tags($metaDesc)), 160);
-    $canonical = $canonical ?? url()->current();
+    $pageTitle = ($metaTitle ?? null) ?: ($title ?? __('site.meta.default_title'));
+    $pageDesc  = ($metaDescription ?? null) ?: ($description ?? __('site.meta.default_desc'));
+    $pageDesc  = \Illuminate\Support\Str::limit(trim(strip_tags($pageDesc)), 200);
+    $locCurrent = app()->getLocale();
+    $locDefault = config('locales.default', 'ru');
+    $locBase    = $canonical ?? url()->current();
+    // Для неосновного языка канонический адрес содержит ?lang=, чтобы поисковики индексировали каждую версию.
+    $canonical  = $locCurrent === $locDefault ? $locBase : $locBase . '?lang=' . $locCurrent;
 @endphp
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $metaTitle }}</title>
+<title>{{ $pageTitle }}</title>
 
-<meta name="description" content="{{ $metaDesc }}">
+<meta name="description" content="{{ $pageDesc }}">
 <link rel="canonical" href="{{ $canonical }}">
+@foreach(config('locales.supported') as $code => $loc)
+<link rel="alternate" hreflang="{{ $code }}" href="{{ $code === $locDefault ? $locBase : $locBase . '?lang=' . $code }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="{{ $locBase }}">
 
-{{-- Open Graph — для превью в соцсетях и мессенджерах --}}
+{{-- Open Graph --}}
 <meta property="og:type" content="{{ ($ogType ?? null) ?: 'website' }}">
 <meta property="og:site_name" content="LiverpoolIn">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="{{ $metaTitle }}">
-<meta property="og:description" content="{{ $metaDesc }}">
+<meta property="og:locale" content="{{ config("locales.supported.$locCurrent.og", 'ru_RU') }}">
+@foreach(config('locales.supported') as $code => $loc)
+@if($code !== $locCurrent)
+<meta property="og:locale:alternate" content="{{ $loc['og'] }}">
+@endif
+@endforeach
+<meta property="og:title" content="{{ $pageTitle }}">
+<meta property="og:description" content="{{ $pageDesc }}">
 <meta property="og:url" content="{{ $canonical }}">
 @isset($image)<meta property="og:image" content="{{ $image }}">@endisset
 <meta name="twitter:card" content="{{ isset($image) ? 'summary_large_image' : 'summary' }}">
@@ -53,6 +64,10 @@
     .nav{margin-left:auto;display:flex;gap:22px;font-weight:700;text-transform:uppercase;font-size:12.5px;letter-spacing:.8px;flex-wrap:wrap}
     .nav a{padding:5px 0;border-bottom:2px solid transparent;white-space:nowrap}
     .nav a:hover,.nav a.on{border-color:var(--gold)}
+    .langs{display:flex;gap:4px;margin-left:8px}
+    .langs a{font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 7px;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+    .langs a:hover{border-color:var(--red);color:var(--red)}
+    .langs a.on{background:var(--red);border-color:var(--red);color:#fff}
 
     .catbar{background:var(--card);border-bottom:1px solid var(--line)}
     .catbar .in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:8px;align-items:center;overflow-x:auto;min-height:48px}
@@ -85,7 +100,7 @@
     footer .ynwa{font-family:var(--display);text-transform:uppercase;color:var(--gold);letter-spacing:1px;font-size:18px}
     footer small{font-size:12px;margin-left:auto}
 
-    @media(max-width:820px){.grid{grid-template-columns:1fr}.nav{display:none}}
+    @media(max-width:820px){.grid{grid-template-columns:1fr}.nav{display:none}.langs{margin-left:auto}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
     :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>

@@ -36,3 +36,9 @@ Schedule::command('matches:stats --limit=5')->hourly()->withoutOverlapping();
 // Матчи дня (АПЛ + ЛЧ) — каждые 10 минут, чтобы счёт и статус были свежими.
 // Один запрос; лимит football-data.org — 10 запросов в минуту.
 Schedule::command('matches:today')->everyTenMinutes()->withoutOverlapping();
+
+// Переводы новостей и статей на украинский и казахский — каждые 15 минут,
+// только новое или изменённое (до 10 материалов за запуск).
+Schedule::command('content:translate --limit=10')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping();

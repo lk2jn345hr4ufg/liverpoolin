@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    @include('public.partials.head', ['title' => 'Трансферы — LiverpoolIn'])
+    @include('public.partials.head', ['title' => __('site.transfers.title') . ' — LiverpoolIn'])
     <style>
         .page{max-width:900px;margin:0 auto;padding:0 20px}
         .pagehead{padding:30px 0 4px}
@@ -60,14 +60,14 @@
 
 <div class="page">
     <div class="pagehead">
-        <h1>Трансферы</h1>
-        <p class="intro">Приходы и уходы «Ливерпуля»: игрок, клуб, тип перехода и сумма, если она известна.</p>
+        <h1>{{ __('site.transfers.title') }}</h1>
+        <p class="intro">{{ __('site.transfers.intro') }}</p>
     </div>
 
     @if($transfers->isNotEmpty() || $countIn || $countOut)
         <div class="counts">
-            <div class="cbox in"><div class="n">{{ $countIn }}</div><div class="l">Пришли</div></div>
-            <div class="cbox out"><div class="n">{{ $countOut }}</div><div class="l">Ушли</div></div>
+            <div class="cbox in"><div class="n">{{ $countIn }}</div><div class="l">{{ __('site.transfers.in') }}</div></div>
+            <div class="cbox out"><div class="n">{{ $countOut }}</div><div class="l">{{ __('site.transfers.out') }}</div></div>
         </div>
     @endif
 
@@ -75,18 +75,18 @@
         <div class="filters">
             <div class="grp">
                 <a class="chip {{ empty($dir) ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season]) }}">Все</a>
+                   href="{{ route('transfers', ['season' => $season]) }}">{{ __('site.transfers.all') }}</a>
                 <a class="chip {{ $dir === 'in' ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season, 'dir' => 'in']) }}">Приходы</a>
+                   href="{{ route('transfers', ['season' => $season, 'dir' => 'in']) }}">{{ __('site.transfers.arrivals') }}</a>
                 <a class="chip {{ $dir === 'out' ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season, 'dir' => 'out']) }}">Уходы</a>
+                   href="{{ route('transfers', ['season' => $season, 'dir' => 'out']) }}">{{ __('site.transfers.departures') }}</a>
             </div>
 
             <div class="sep"></div>
 
             <div class="grp">
                 <a class="chip {{ empty($season) ? 'on' : '' }}"
-                   href="{{ route('transfers', ['dir' => $dir]) }}">Все сезоны</a>
+                   href="{{ route('transfers', ['dir' => $dir]) }}">{{ __('site.transfers.all_seasons') }}</a>
                 @foreach($seasons as $s)
                     <a class="chip {{ $season === $s ? 'on' : '' }}"
                        href="{{ route('transfers', ['season' => $s, 'dir' => $dir]) }}">
@@ -130,9 +130,7 @@
         </div>
     @empty
         <div class="empty" style="margin-top:26px">
-            Данные о трансферах пока не загружены.
-            Запустите синхронизацию: <code>php artisan transfers:sync</code>
-            (нужен ключ API-Football в админке).
+            {{ __('site.transfers.empty') }}
         </div>
     @endforelse
 </div>

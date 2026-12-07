@@ -61,7 +61,9 @@ class Transfer extends Model
 
     public function kindLabel(): string
     {
-        return self::KINDS[$this->kind] ?? 'Не указано';
+        $map = trans('site.kinds');
+
+        return (is_array($map) ? ($map[$this->kind] ?? null) : null) ?? self::KINDS[$this->kind] ?? self::KINDS['unknown'];
     }
 
     /** Сумма для отображения — только когда это реальный выкуп. */

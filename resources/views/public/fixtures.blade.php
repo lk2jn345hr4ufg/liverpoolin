@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
     @include('public.partials.head', ['title' => $title . ' — LiverpoolIn'])
     <style>
@@ -97,16 +97,16 @@
         @endphp
         <div class="cal">
             <div class="presets">
-                <a class="chip {{ $isDefault ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $p3)) }}">3 месяца вперёд</a>
-                <a class="chip {{ $curFrom === $pMonth['from'] && $curTo === $pMonth['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pMonth)) }}">Ближайший месяц</a>
-                <a class="chip {{ $curFrom === $pPast['from'] && $curTo === $pPast['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pPast)) }}">Прошедшие 3 месяца</a>
-                <a class="chip {{ $isAll ? 'on' : '' }}" href="{{ route('fixtures', ['comp' => $activeComp, 'range' => 'all']) }}">Весь сезон</a>
+                <a class="chip {{ $isDefault ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $p3)) }}">{{ __('site.fixtures.preset_3m') }}</a>
+                <a class="chip {{ $curFrom === $pMonth['from'] && $curTo === $pMonth['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pMonth)) }}">{{ __('site.fixtures.preset_month') }}</a>
+                <a class="chip {{ $curFrom === $pPast['from'] && $curTo === $pPast['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pPast)) }}">{{ __('site.fixtures.preset_past') }}</a>
+                <a class="chip {{ $isAll ? 'on' : '' }}" href="{{ route('fixtures', ['comp' => $activeComp, 'range' => 'all']) }}">{{ __('site.fixtures.preset_season') }}</a>
             </div>
             <form method="get" action="{{ route('fixtures') }}">
                 @if($activeComp)<input type="hidden" name="comp" value="{{ $activeComp }}">@endif
-                <div class="fld"><label for="from">С даты</label><input type="date" id="from" name="from" value="{{ $curFrom ?: $fromDate->toDateString() }}"></div>
-                <div class="fld"><label for="to">По дату</label><input type="date" id="to" name="to" value="{{ $curTo ?: $toDate->toDateString() }}"></div>
-                <button class="go" type="submit">Показать</button>
+                <div class="fld"><label for="from">{{ __('site.fixtures.from') }}</label><input type="date" id="from" name="from" value="{{ $curFrom ?: $fromDate->toDateString() }}"></div>
+                <div class="fld"><label for="to">{{ __('site.fixtures.to') }}</label><input type="date" id="to" name="to" value="{{ $curTo ?: $toDate->toDateString() }}"></div>
+                <button class="go" type="submit">{{ __('site.fixtures.show') }}</button>
             </form>
         </div>
     @endif
@@ -131,32 +131,32 @@
         </div>
     @endif
 
-    <p class="tznote">🏟 — время по месту проведения матча &nbsp;·&nbsp; 🕑 — время у вас (<span id="tzlabel">определяется…</span>). Если пояса совпадают, показывается одно время.</p>
+    <p class="tznote">{!! __('site.fixtures.tznote', ['tz' => '<span id="tzlabel">' . e(__('site.fixtures.tz_detecting')) . '</span>']) !!}</p>
 
     @if($stats['total'] > 0)
         <div class="summary">
-            <div class="sbox"><div class="n">{{ $stats['total'] }}</div><div class="l">Матчей</div></div>
-            <div class="sbox"><div class="n">{{ $stats['upcoming'] }}</div><div class="l">Впереди</div></div>
-            <div class="sbox w"><div class="n">{{ $stats['win'] }}</div><div class="l">Победы</div></div>
-            <div class="sbox dr"><div class="n">{{ $stats['draw'] }}</div><div class="l">Ничьи</div></div>
-            <div class="sbox ls"><div class="n">{{ $stats['loss'] }}</div><div class="l">Поражения</div></div>
+            <div class="sbox"><div class="n">{{ $stats['total'] }}</div><div class="l">{{ __('site.fixtures.matches') }}</div></div>
+            <div class="sbox"><div class="n">{{ $stats['upcoming'] }}</div><div class="l">{{ __('site.fixtures.upcoming') }}</div></div>
+            <div class="sbox w"><div class="n">{{ $stats['win'] }}</div><div class="l">{{ __('site.fixtures.wins') }}</div></div>
+            <div class="sbox dr"><div class="n">{{ $stats['draw'] }}</div><div class="l">{{ __('site.fixtures.draws') }}</div></div>
+            <div class="sbox ls"><div class="n">{{ $stats['loss'] }}</div><div class="l">{{ __('site.fixtures.losses') }}</div></div>
         </div>
     @endif
 
     @if($isIntl && $intlComps->count() > 1)
         <div class="filters">
-            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason]) }}">Все турниры</a>
+            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason]) }}">{{ __('site.fixtures.all_comps') }}</a>
             @foreach($intlComps as $c)
-                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason, 'comp' => $c]) }}">{{ \App\Models\Fixture::COMPETITION_NAMES[$c] ?? $c }}</a>
+                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason, 'comp' => $c]) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
             @endforeach
         </div>
     @endif
 
     @if(! $isIntl && count($competitions))
         <div class="filters">
-            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">Все турниры</a>
+            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ __('site.fixtures.all_comps') }}</a>
             @foreach($competitions as $c)
-                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['comp' => $c, 'from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ \App\Models\Fixture::COMPETITION_NAMES[$c] ?? $c }}</a>
+                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['comp' => $c, 'from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
             @endforeach
         </div>
     @endif
@@ -183,7 +183,7 @@
                         <div class="teams">
                             <span class="t {{ $f->isHome() ? 'us' : '' }}">{{ $f->home_team }}</span>
                             @if($f->hasResult())
-                                <a class="sc" href="{{ route('match.show', $f->matchSlug()) }}" title="Статистика матча">{{ $f->home_score }}:{{ $f->away_score }}</a>
+                                <a class="sc" href="{{ route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">{{ $f->home_score }}:{{ $f->away_score }}</a>
                             @else
                                 <span class="vs">—</span>
                             @endif
@@ -191,22 +191,22 @@
                         </div>
                         <div class="sub">
                             <span class="comp">{{ $f->competitionName() }}</span>
-                            @if($f->matchday)<span class="comp">· {{ $f->matchday }} тур</span>@endif
+                            @if($f->matchday)<span class="comp">· {{ __('site.fixtures.matchday', ['n' => $f->matchday]) }}</span>@endif
                         </div>
                     </div>
 
                     <div class="side">
                         @if($f->hasResult())
-                            <a class="statlink" href="{{ route('match.show', $f->matchSlug()) }}">Статистика →</a>
+                            <a class="statlink" href="{{ route('match.show', $f->matchSlug()) }}">{{ __('site.fixtures.stats_link') }}</a>
                         @else
                             <div class="kick">@include('public.partials.kickoff', ['f' => $f])</div>
                         @endif
                         @if($f->status === 'postponed')
-                            <span class="flag pp">Перенесён</span>
+                            <span class="flag pp">{{ __('site.fixtures.postponed') }}</span>
                         @elseif($isNext)
-                            <span class="flag nx">Следующий</span>
+                            <span class="flag nx">{{ __('site.fixtures.next') }}</span>
                         @else
-                            <span class="flag {{ $f->isHome() ? 'h' : 'a' }}">{{ $f->isHome() ? 'Дома' : 'В гостях' }}</span>
+                            <span class="flag {{ $f->isHome() ? 'h' : 'a' }}">{{ $f->isHome() ? __('site.fixtures.home') : __('site.fixtures.away') }}</span>
                         @endif
                     </div>
                 </div>
@@ -216,12 +216,12 @@
         <div class="empty" style="margin-top:26px">
             @if($isIntl)
                 @if($seasons->isEmpty())
-                    Еврокубковых матчей пока нет в базе. Загрузите их в админке («🏆 Еврокубки за сезон»).
+                    {{ __('site.fixtures.euro_empty_db') }}
                 @else
-                    В сезоне {{ $activeSeason }}/{{ substr((string)($activeSeason + 1), 2) }} матчей нет.
+                    {{ __('site.fixtures.euro_empty_season', ['season' => $activeSeason . '/' . substr((string)($activeSeason + 1), 2)]) }}
                 @endif
             @else
-                В выбранном диапазоне матчей нет. Измените даты выше или нажмите «Весь сезон».
+                {{ __('site.fixtures.range_empty') }}
             @endif
         </div>
     @endforelse

@@ -18,7 +18,7 @@
 
     <div class="card">
         <table>
-            <thead><tr><th>№</th><th>Игрок</th><th>Линия</th><th>Русское имя</th><th>Статус</th></tr></thead>
+            <thead><tr><th>№</th><th>Игрок</th><th>Линия</th><th>Имя (РУ / УКР / ҚАЗ)</th><th>Статус</th></tr></thead>
             <tbody>
             @forelse($players as $p)
                 @php $fid = 'pf-' . $p->id; @endphp
@@ -37,8 +37,10 @@
                         {{-- Форма вынесена отдельно: <form> внутри <tr> — невалидный HTML.
                              Поля привязаны к ней атрибутом form="". --}}
                         <form id="{{ $fid }}" method="post" action="{{ route('admin.players.update', $p) }}">@csrf @method('PUT')</form>
-                        <div style="display:flex;gap:6px">
-                            <input form="{{ $fid }}" name="name_ru" value="{{ $p->name_ru }}" placeholder="напр. Мохамед Салах">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <input form="{{ $fid }}" name="name_ru" value="{{ $p->name_ru }}" placeholder="РУ: Мохамед Салах" title="Русский" style="min-width:150px">
+                            <input form="{{ $fid }}" name="name_uk" value="{{ $p->name_uk }}" placeholder="УКР: Мохамед Салах" title="Українська" style="min-width:150px">
+                            <input form="{{ $fid }}" name="name_kk" value="{{ $p->name_kk }}" placeholder="ҚАЗ: Мұхаммед Салах" title="Қазақша (пусто — как в русском)" style="min-width:150px">
                             <button form="{{ $fid }}" class="btn ghost">Сохранить</button>
                         </div>
                     </td>

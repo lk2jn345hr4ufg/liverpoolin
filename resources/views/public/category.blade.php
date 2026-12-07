@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
     @include('public.partials.head', ['title' => $category->name . ' — LiverpoolIn'])
     <style>
@@ -21,7 +21,7 @@
         @if($category->description)<p class="desc">{{ $category->description }}</p>@endif
     </div>
 
-    <div class="sec-head" style="margin-top:22px"><h2>Материалы</h2><span class="rule"></span></div>
+    <div class="sec-head" style="margin-top:22px"><h2>{{ __('site.category.materials') }}</h2><span class="rule"></span></div>
 
     @if($articles->isNotEmpty())
         <div class="grid">
@@ -31,7 +31,7 @@
                         @if($a->image_url)<img src="{{ $a->image_url }}" alt="">@else<span class="mark">LFC</span>@endif
                     </div>
                     <div class="body">
-                        <span class="kicker">{{ $a->source_name ?: 'Новости' }}</span>
+                        <span class="kicker">{{ $a->source_name ?: __('site.home.news') }}</span>
                         <h3>{{ $a->displayTitle() }}</h3>
                         <p class="ex">{{ \Illuminate\Support\Str::limit(strip_tags($a->edited_content), 110) }}</p>
                         <span class="time">{{ $a->published_at?->diffForHumans() }}</span>
@@ -42,7 +42,7 @@
 
         <div class="pager">{{ $articles->links() }}</div>
     @else
-        <div class="empty">В этой категории пока нет материалов.</div>
+        <div class="empty">{{ __('site.category.empty') }}</div>
     @endif
 </main>
 

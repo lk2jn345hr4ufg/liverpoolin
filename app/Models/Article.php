@@ -2,12 +2,29 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Article extends Model
 {
+    use HasTranslations;
+
+    /** Поля, которые Gemini переводит на другие языки сайта. */
+    public const TRANSLATABLE = ['edited_title' => 'title', 'edited_content' => 'content'];
+
     protected $guarded = [];
+
+    /* На украинском/казахском отдаём перевод, если он есть. */
+    public function getEditedTitleAttribute($value)
+    {
+        return $this->translated('title', $value);
+    }
+
+    public function getEditedContentAttribute($value)
+    {
+        return $this->translated('content', $value);
+    }
 
     protected $casts = [
         'scraped_at'   => 'datetime',

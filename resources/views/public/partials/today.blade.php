@@ -39,20 +39,20 @@
 
 <section class="today" id="today">
     <div class="th">
-        <h2>Матчи сегодня</h2>
+        <h2>{{ __('site.today.title') }}</h2>
         <span class="date">{{ now(config('venues.today_timezone', 'Europe/London'))->isoFormat('dd, D MMMM') }}</span>
         <span class="rule"></span>
-        <a href="{{ route('fixtures') }}">Расписание →</a>
+        <a href="{{ route('fixtures') }}">{{ __('site.today.schedule') }}</a>
     </div>
 
     @if($todayMatches->isEmpty())
         <div class="empty">
-            Сегодня «Ливерпуль» не играет.
+            {{ __('site.today.not_playing') }}
             @if(! empty($nextFixture))
-                Следующий матч: <strong>{{ $nextFixture->home_team }} — {{ $nextFixture->away_team }}</strong>,
+                {{ __('site.today.next') }} <strong>{{ $nextFixture->home_team }} — {{ $nextFixture->away_team }}</strong>,
                 {{ $nextFixture->venueKickoff()?->isoFormat('dd, D MMMM') }}.
             @endif
-            <a href="{{ route('fixtures') }}" style="color:var(--red);font-weight:700">Расписание →</a>
+            <a href="{{ route('fixtures') }}" style="color:var(--red);font-weight:700">{{ __('site.today.schedule') }}</a>
         </div>
     @else
         <div class="groups">
@@ -80,9 +80,9 @@
                                 @if($m->status === 'live')
                                     <span class="badge live">Live</span>
                                 @elseif($m->status === 'finished')
-                                    <span class="badge ft">Завершён</span>
+                                    <span class="badge ft">{{ __('site.today.finished') }}</span>
                                 @elseif($m->status === 'postponed')
-                                    <span class="badge pp">Перенесён</span>
+                                    <span class="badge pp">{{ __('site.today.postponed') }}</span>
                                 @else
                                     @include('public.partials.kickoff', ['f' => $m])
                                 @endif

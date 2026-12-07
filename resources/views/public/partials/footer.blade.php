@@ -1,7 +1,7 @@
 <footer>
     <div class="in">
         <span class="ynwa">You'll never walk alone</span>
-        <small>LiverpoolIn — независимый фан-сайт. Не связан с ФК «Ливерпуль». Новости агрегируются и переписываются; источники указываются со ссылкой.</small>
+        <small>{{ __('site.footer') }}</small>
     </div>
 </footer>
 
@@ -12,6 +12,7 @@
      [data-utc] — простое время в локальном поясе (используется в других местах). --}}
 <script>
 (function () {
+    var LOC = @json(config('locales.supported.' . app()->getLocale() . '.js', 'ru-RU'));
     var userTz = '';
     try { userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
@@ -32,10 +33,10 @@
                 return;
             }
 
-            var txt = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            var txt = d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
             var venueDate = el.getAttribute('data-venue-date');
             if (venueDate && localDateIso(d) !== venueDate) {
-                txt = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + txt;
+                txt = d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + ', ' + txt;
             }
 
             var t = el.querySelector('.ko-t');
@@ -49,11 +50,11 @@
             if (isNaN(d.getTime())) return;
             var opts = { hour: '2-digit', minute: '2-digit' };
             if (el.hasAttribute('data-utc-full')) { opts.day = '2-digit'; opts.month = 'short'; }
-            el.textContent = d.toLocaleString('ru-RU', opts);
+            el.textContent = d.toLocaleString(LOC, opts);
         } catch (e) {}
     });
 
     var lbl = document.getElementById('tzlabel');
-    if (lbl) lbl.textContent = userTz ? userTz.replace(/_/g, ' ') : 'локальный';
+    if (lbl) lbl.textContent = userTz ? userTz.replace(/_/g, ' ') : @json(__('site.kickoff.local'));
 })();
 </script>

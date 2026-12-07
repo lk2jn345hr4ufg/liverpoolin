@@ -13,9 +13,17 @@ class Player extends Model
         'active'        => 'boolean',
     ];
 
+    /**
+     * Имя на текущем языке. Для казахского по умолчанию берётся русское написание
+     * (в казахских СМИ иностранные имена пишут так же), для украинского — латиница.
+     */
     public function displayName(): string
     {
-        return $this->name_ru ?: $this->name;
+        return match (app()->getLocale()) {
+            'uk'    => $this->name_uk ?: $this->name,
+            'kk'    => $this->name_kk ?: $this->name_ru ?: $this->name,
+            default => $this->name_ru ?: $this->name,
+        };
     }
 
     /** Возраст: по дате рождения, если она есть, иначе значение из API. */
@@ -24,13 +32,24 @@ class Player extends Model
         return $this->date_of_birth ? $this->date_of_birth->age : $this->age;
     }
 
-    public function nationalityRu(): ?string
+    /** Гражданство на текущем языке сайта (lang/<язык>/countries.php). */
+    public function nationalityLabel(): ?string
     {
         if (blank($this->nationality)) {
             return null;
         }
 
-        return config("players.countries.{$this->nationality}") ?? $this->nationality;
+        $map = trans('countries');
+
+        return (is_array($map) ? ($map[$this->nationality] ?? null) : null)
+            ?? config("players.countries.{$this->nationality}")
+            ?? $this->nationality;
+    }
+
+    /** Старое имя метода — оставлено для совместимости. */
+    public function nationalityRu(): ?string
+    {
+        return $this->nationalityLabel();
     }
 
     /** Нормализует позицию из любого API в одну из линий. */

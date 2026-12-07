@@ -25,11 +25,15 @@ class PlayerController extends Controller
     {
         $data = $request->validate([
             'name_ru' => 'nullable|string|max:120',
+            'name_uk' => 'nullable|string|max:120',
+            'name_kk' => 'nullable|string|max:120',
             'number'  => 'nullable|integer|min:1|max:99',
         ]);
 
         $player->update([
             'name_ru' => trim((string) ($data['name_ru'] ?? '')) ?: null,
+            'name_uk' => trim((string) ($data['name_uk'] ?? '')) ?: null,
+            'name_kk' => trim((string) ($data['name_kk'] ?? '')) ?: null,
             'number'  => $data['number'] ?? $player->number,
         ]);
 

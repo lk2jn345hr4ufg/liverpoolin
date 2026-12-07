@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    @include('public.partials.head', ['title' => 'LiverpoolIn — новости «Ливерпуля»'])
+    @include('public.partials.head', ['title' => __('site.home.title')])
     <style>
         .board{background:var(--wine);color:#fff;background-image:linear-gradient(90deg,var(--wine-2),var(--wine))}
         .board .in{max-width:1120px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
@@ -77,18 +77,18 @@
 
 <div class="board">
     <div class="in">
-        <span class="ey">Следующий матч</span>
+        <span class="ey">{{ __('site.home.next_match') }}</span>
         @if($nextFixture)
             <span class="match">{{ $nextFixture->home_team }}<span class="vs">—</span>{{ $nextFixture->away_team }}</span>
             <span class="meta">
-                {{ $nextFixture->venueKickoff()?->isoFormat('dd, D MMM') ?? 'Дата уточняется' }} ·
+                {{ $nextFixture->venueKickoff()?->isoFormat('dd, D MMM') ?? __('site.home.date_tbc') }} ·
                 @include('public.partials.kickoff', ['f' => $nextFixture, 'compact' => true])
                 @if($nextFixture->competition) — {{ $nextFixture->competitionName() }} @endif
             </span>
         @else
-            <span class="match">Матч уточняется</span>
+            <span class="match">{{ __('site.home.match_tbc') }}</span>
         @endif
-        <a class="more" href="{{ route('fixtures') }}">Все матчи</a>
+        <a class="more" href="{{ route('fixtures') }}">{{ __('site.home.all_matches') }}</a>
     </div>
 </div>
 
@@ -102,11 +102,11 @@
                     @if($featured->category)
                         <span class="tag" style="background:{{ $featured->category->color }}">{{ $featured->category->name }}</span>
                     @else
-                        <span class="tag" style="background:var(--red)">Главное</span>
+                        <span class="tag" style="background:var(--red)">{{ __('site.home.main') }}</span>
                     @endif
                     <h1>{{ $featured->displayTitle() }}</h1>
                     <p>{{ \Illuminate\Support\Str::limit(strip_tags($featured->edited_content), 180) }}</p>
-                    <div class="by">{{ $featured->published_at?->diffForHumans() }} · источник: {{ $featured->source_name }}</div>
+                    <div class="by">{{ $featured->published_at?->diffForHumans() }} · {{ __('site.home.source') }}: {{ $featured->source_name }}</div>
                 </div>
             </a>
         @else
@@ -114,8 +114,8 @@
                 <div class="ph"></div><div class="scrim"></div>
                 <div class="in">
                     <span class="tag" style="background:var(--red)">LiverpoolIn</span>
-                    <h1>Пока нет опубликованных материалов</h1>
-                    <p>Свежие новости «Ливерпуля» скоро появятся здесь. Загляните чуть позже. You'll never walk alone.</p>
+                    <h1>{{ __('site.home.empty_title') }}</h1>
+                    <p>{{ __('site.home.empty_text') }}</p>
                 </div>
             </div>
         @endif
@@ -128,7 +128,7 @@
     <section class="dash">
         {{-- Расписание --}}
         <div class="panel">
-            <div class="ph"><h2>Расписание</h2><a href="{{ route('fixtures') }}">Все →</a></div>
+            <div class="ph"><h2>{{ __('site.home.schedule') }}</h2><a href="{{ route('fixtures') }}">{{ __('site.home.all') }}</a></div>
             <div class="bd">
                 @forelse($upcoming as $f)
                     <div class="fxrow">
@@ -144,14 +144,14 @@
                         <div class="tt">@include('public.partials.kickoff', ['f' => $f])</div>
                     </div>
                 @empty
-                    <div class="none">Ближайшие матчи не загружены.</div>
+                    <div class="none">{{ __('site.home.no_upcoming') }}</div>
                 @endforelse
             </div>
         </div>
 
         {{-- Результаты за месяц --}}
         <div class="panel">
-            <div class="ph"><h2>Результаты</h2><a href="{{ route('fixtures', ['range' => 'all']) }}">Все →</a></div>
+            <div class="ph"><h2>{{ __('site.home.results') }}</h2><a href="{{ route('fixtures', ['range' => 'all']) }}">{{ __('site.home.all') }}</a></div>
             <div class="bd">
                 @forelse($recentResults as $f)
                     @php $o = $f->outcome(); @endphp
@@ -166,23 +166,23 @@
                             <div class="cp">{{ $f->competitionName() }}</div>
                         </div>
                         <a class="sc {{ $o === 'win' ? 'w' : ($o === 'draw' ? 'd' : 'l') }}"
-                           href="{{ route('match.show', $f->matchSlug()) }}" title="Статистика матча">
+                           href="{{ route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">
                             {{ $f->home_score }}:{{ $f->away_score }}
                         </a>
                     </div>
                 @empty
-                    <div class="none">За последний месяц сыгранных матчей нет.</div>
+                    <div class="none">{{ __('site.home.no_results') }}</div>
                 @endforelse
             </div>
         </div>
 
         {{-- Таблица АПЛ --}}
         <div class="panel">
-            <div class="ph"><h2>Таблица АПЛ</h2><a href="{{ route('table') }}">Вся →</a></div>
+            <div class="ph"><h2>{{ __('site.home.pl_table') }}</h2><a href="{{ route('table') }}">{{ __('site.home.all_table') }}</a></div>
             <div class="bd scroll">
                 @if($standings->isNotEmpty())
                     <table class="mini">
-                        <thead><tr><th class="pos">#</th><th class="tm">Клуб</th><th>И</th><th>Р</th><th>О</th></tr></thead>
+                        <thead><tr><th class="pos">#</th><th class="tm">{{ __('site.home.club') }}</th><th>{{ __('site.home.col_p') }}</th><th>{{ __('site.home.col_gd') }}</th><th>{{ __('site.home.col_pts') }}</th></tr></thead>
                         <tbody>
                         @foreach($standings as $r)
                             @php $zone = $r->position <= 4 ? 'ucl' : ($r->position === 5 ? 'uel' : ($r->position >= 18 ? 'rel' : '')); @endphp
@@ -205,10 +205,10 @@
         {{-- Таблица Лиги чемпионов --}}
         @if($clStandings->isNotEmpty())
             <div class="panel">
-                <div class="ph"><h2>Лига чемпионов</h2><a href="{{ route('table', ['comp' => 'CL']) }}">Вся →</a></div>
+                <div class="ph"><h2>{{ __('site.home.cl') }}</h2><a href="{{ route('table', ['comp' => 'CL']) }}">{{ __('site.home.all_table') }}</a></div>
                 <div class="bd scroll">
                     <table class="mini">
-                        <thead><tr><th class="pos">#</th><th class="tm">Клуб</th><th>И</th><th>Р</th><th>О</th></tr></thead>
+                        <thead><tr><th class="pos">#</th><th class="tm">{{ __('site.home.club') }}</th><th>{{ __('site.home.col_p') }}</th><th>{{ __('site.home.col_gd') }}</th><th>{{ __('site.home.col_pts') }}</th></tr></thead>
                         <tbody>
                         @foreach($clStandings as $r)
                             <tr class="{{ $r->isLiverpool() ? 'lfc' : '' }}">
@@ -229,7 +229,7 @@
     {{-- ============ Новости ============ --}}
     <div class="cols">
         <div>
-            <div class="sec-head"><h2>Свежее</h2><span class="rule"></span></div>
+            <div class="sec-head"><h2>{{ __('site.home.fresh') }}</h2><span class="rule"></span></div>
             @if($articles->isNotEmpty())
                 <div class="grid">
                     @foreach($articles as $a)
@@ -241,7 +241,7 @@
                                 @endif
                             </div>
                             <div class="body">
-                                <span class="kicker">{{ $a->source_name ?: 'Новости' }}</span>
+                                <span class="kicker">{{ $a->source_name ?: __('site.home.news') }}</span>
                                 <h3>{{ $a->displayTitle() }}</h3>
                                 <p class="ex">{{ \Illuminate\Support\Str::limit(strip_tags($a->edited_content), 110) }}</p>
                                 <span class="time">{{ $a->published_at?->diffForHumans() }}</span>
@@ -250,12 +250,12 @@
                     @endforeach
                 </div>
             @else
-                <div class="empty">Скоро здесь появятся новые материалы.</div>
+                <div class="empty">{{ __('site.home.soon') }}</div>
             @endif
         </div>
 
         <aside class="side">
-            <h2>Ближайшие матчи</h2>
+            <h2>{{ __('site.home.upcoming') }}</h2>
             @if($upcoming->isNotEmpty())
                 <div class="fx">
                     @foreach($upcoming as $f)
@@ -263,15 +263,15 @@
                             <div class="comp">{{ $f->competitionName() }}</div>
                             <div class="teams">{{ $f->home_team }} — {{ $f->away_team }}</div>
                             <div class="when">
-                                {{ $f->venueKickoff()?->isoFormat('dd, D MMMM YYYY') ?? 'Дата уточняется' }}
+                                {{ $f->venueKickoff()?->isoFormat('dd, D MMMM YYYY') ?? __('site.home.date_tbc') }}
                                 <div style="margin-top:4px">@include('public.partials.kickoff', ['f' => $f, 'compact' => true])</div>
                             </div>
                         </div>
                     @endforeach
                 </div>
-                <a class="allfx" href="{{ route('fixtures') }}">Полное расписание →</a>
+                <a class="allfx" href="{{ route('fixtures') }}">{{ __('site.home.full_schedule') }}</a>
             @else
-                <div class="empty">Матчи пока не запланированы.</div>
+                <div class="empty">{{ __('site.home.none_planned') }}</div>
             @endif
         </aside>
     </div>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    @include('public.partials.head', ['title' => 'Турнирные таблицы — LiverpoolIn'])
+    @include('public.partials.head', ['title' => __('site.table.title') . ' — LiverpoolIn'])
     <style>
         .narrow{max-width:940px;margin:0 auto;padding:0 20px}
         .pagehead{padding:28px 0 6px}
@@ -39,10 +39,10 @@
 
 <div class="narrow">
     <div class="pagehead">
-        <h1>Турнирные таблицы</h1>
+        <h1>{{ __('site.table.title') }}</h1>
         <p class="intro">
-            @if($code === 'PL') Английская Премьер-лига @else {{ \App\Models\Standing::compName($code) }} @endif
-            @if($season) — сезон {{ $season }}/{{ substr((string)($season + 1), 2) }}@if($matchday), после {{ $matchday }}-го тура@endif.@endif
+            @if($code === 'PL') {{ __('site.table.pl_full') }} @else {{ \App\Models\Standing::compName($code) }} @endif
+            @if($season){{ __('site.table.season', ['season' => $season . '/' . substr((string)($season + 1), 2)]) }}@if($matchday){{ __('site.table.after_md', ['md' => $matchday]) }}@endif.@endif
         </p>
     </div>
 
@@ -68,17 +68,16 @@
 
     @if($rows->isEmpty())
         <div class="empty" style="margin-top:24px">
-            Таблица пока не загружена. Запустите синхронизацию:
-            <code>php artisan standings:sync</code> (для еврокубков — через загрузку соответствующего турнира).
+            {{ __('site.table.empty') }}
         </div>
     @else
         <div class="tablecard">
             <table class="lg">
                 <thead>
                     <tr>
-                        <th>#</th><th class="team">Команда</th><th>И</th>
-                        <th class="hide">В</th><th class="hide">Н</th><th class="hide">П</th>
-                        <th class="hide">Мячи</th><th>Р</th><th>О</th><th class="hide">Форма</th>
+                        <th>#</th><th class="team">{{ __('site.table.col_team') }}</th><th>{{ __('site.table.col_p') }}</th>
+                        <th class="hide">{{ __('site.table.col_w') }}</th><th class="hide">{{ __('site.table.col_d') }}</th><th class="hide">{{ __('site.table.col_l') }}</th>
+                        <th class="hide">{{ __('site.table.col_goals') }}</th><th>{{ __('site.table.col_gd') }}</th><th>{{ __('site.table.col_pts') }}</th><th class="hide">{{ __('site.table.col_form') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,7 +100,7 @@
                         <td class="hide">
                             <span class="form">
                                 @foreach($r->formArray() as $x)
-                                    <i class="{{ $x }}">{{ $x === 'W' ? 'В' : ($x === 'D' ? 'Н' : 'П') }}</i>
+                                    <i class="{{ $x }}">{{ $x === 'W' ? __('site.table.form_w') : ($x === 'D' ? __('site.table.form_d') : __('site.table.form_l')) }}</i>
                                 @endforeach
                             </span>
                         </td>
@@ -113,9 +112,9 @@
 
         @if($code === 'PL')
             <div class="legend">
-                <span><i style="background:#1a56b8"></i> Лига чемпионов</span>
-                <span><i style="background:#f5b22d"></i> Лига Европы</span>
-                <span><i style="background:#c8102e"></i> Вылет</span>
+                <span><i style="background:#1a56b8"></i> {{ __('site.table.legend_ucl') }}</span>
+                <span><i style="background:#f5b22d"></i> {{ __('site.table.legend_uel') }}</span>
+                <span><i style="background:#c8102e"></i> {{ __('site.table.legend_rel') }}</span>
             </div>
         @endif
     @endif

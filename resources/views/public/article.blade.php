@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ app()->getLocale() }}">
 <head>
     @include('public.partials.head', [
         'title'       => $article->displayTitle() . ' — LiverpoolIn',
@@ -51,11 +51,11 @@
                     <span class="tag" style="background:{{ $article->category->color }}">{{ $article->category->name }}</span>
                 </a>
             @else
-                <span class="tag" style="background:var(--red)">{{ $article->source_name ?: 'Новости' }}</span>
+                <span class="tag" style="background:var(--red)">{{ $article->source_name ?: __('site.home.news') }}</span>
             @endif
 
             <h1>{{ $article->displayTitle() }}</h1>
-            <div class="meta">{{ $article->published_at?->isoFormat('D MMMM YYYY, HH:mm') }} · отредактировано ИИ</div>
+            <div class="meta">{{ $article->published_at?->isoFormat('D MMMM YYYY, HH:mm') }} · {{ __('site.article.ai_edited') }}</div>
 
             <div class="content">
                 @foreach(preg_split('/\n+/', trim($article->edited_content)) as $para)
@@ -64,13 +64,13 @@
             </div>
 
             <div class="source">
-                По материалам {{ $article->source_name }}.
-                <a href="{{ $article->source_url }}" rel="nofollow noopener" target="_blank">Читать оригинал ↗</a>
+                {{ __('site.article.based_on', ['source' => $article->source_name]) }}
+                <a href="{{ $article->source_url }}" rel="nofollow noopener" target="_blank">{{ __('site.article.read_original') }}</a>
             </div>
         </div>
     </article>
 
-    <a class="back" href="{{ route('home') }}">← Ко всем новостям</a>
+    <a class="back" href="{{ route('home') }}">{{ __('site.article.back') }}</a>
 </div>
 
 @include('public.partials.footer')
