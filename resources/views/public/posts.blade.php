@@ -34,7 +34,7 @@
     @if($posts->isNotEmpty())
         <div class="grid">
             @foreach($posts as $p)
-                <a class="story" href="{{ route('posts.show', $p) }}">
+                <a class="story" href="{{ \App\Support\Loc::route('posts.show', $p) }}">
                     <div class="thumb">
                         @if($p->image_url)<img src="{{ $p->image_url }}" alt="{{ $p->title }}">@else<span class="mark">LFC</span>@endif
                         @if($p->category)

@@ -26,7 +26,7 @@
     @if($articles->isNotEmpty())
         <div class="grid">
             @foreach($articles as $a)
-                <a class="story" href="{{ route('article.show', $a) }}">
+                <a class="story" href="{{ \App\Support\Loc::route('article.show', $a) }}">
                     <div class="thumb">
                         @if($a->image_url)<img src="{{ $a->image_url }}" alt="">@else<span class="mark">LFC</span>@endif
                     </div>

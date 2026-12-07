@@ -75,21 +75,21 @@
         <div class="filters">
             <div class="grp">
                 <a class="chip {{ empty($dir) ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season]) }}">{{ __('site.transfers.all') }}</a>
+                   href="{{ \App\Support\Loc::route('transfers', ['season' => $season]) }}">{{ __('site.transfers.all') }}</a>
                 <a class="chip {{ $dir === 'in' ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season, 'dir' => 'in']) }}">{{ __('site.transfers.arrivals') }}</a>
+                   href="{{ \App\Support\Loc::route('transfers', ['season' => $season, 'dir' => 'in']) }}">{{ __('site.transfers.arrivals') }}</a>
                 <a class="chip {{ $dir === 'out' ? 'on' : '' }}"
-                   href="{{ route('transfers', ['season' => $season, 'dir' => 'out']) }}">{{ __('site.transfers.departures') }}</a>
+                   href="{{ \App\Support\Loc::route('transfers', ['season' => $season, 'dir' => 'out']) }}">{{ __('site.transfers.departures') }}</a>
             </div>
 
             <div class="sep"></div>
 
             <div class="grp">
                 <a class="chip {{ empty($season) ? 'on' : '' }}"
-                   href="{{ route('transfers', ['dir' => $dir]) }}">{{ __('site.transfers.all_seasons') }}</a>
+                   href="{{ \App\Support\Loc::route('transfers', ['dir' => $dir]) }}">{{ __('site.transfers.all_seasons') }}</a>
                 @foreach($seasons as $s)
                     <a class="chip {{ $season === $s ? 'on' : '' }}"
-                       href="{{ route('transfers', ['season' => $s, 'dir' => $dir]) }}">
+                       href="{{ \App\Support\Loc::route('transfers', ['season' => $s, 'dir' => $dir]) }}">
                         {{ $s }}/{{ substr((string)($s + 1), 2) }}
                     </a>
                 @endforeach

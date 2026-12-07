@@ -15,8 +15,9 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /* ---------------- Публичная часть ---------------- */
-// Язык (ru / uk / kk) — из ?lang=, cookie или браузера. Админка остаётся на русском.
-Route::middleware(\App\Http\Middleware\SetLocale::class)->group(function () {
+// Публічні сторінки. Мова — з адреси: ru без префікса, uk → /uk/…, kk → /kk/…
+// Для uk/kk імена маршрутів мають префікс мови ('uk.fixtures'); посилання будує App\Support\Loc::route().
+$publicRoutes = function () {
     Route::get('/', [PublicController::class, 'home'])->name('home');
 
     Route::get('/articles', [PublicController::class, 'posts'])->name('posts.index');
@@ -32,7 +33,21 @@ Route::middleware(\App\Http\Middleware\SetLocale::class)->group(function () {
     Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
     Route::get('/players', [PublicController::class, 'players'])->name('players');
     Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
-});
+};
+
+Route::middleware(\App\Http\Middleware\SetLocale::class . ':' . config('locales.default', 'ru'))
+    ->group($publicRoutes);
+
+foreach (array_keys(config('locales.supported', [])) as $loc) {
+    if ($loc === config('locales.default', 'ru')) {
+        continue;
+    }
+
+    Route::prefix($loc)
+        ->name("$loc.")
+        ->middleware(\App\Http\Middleware\SetLocale::class . ':' . $loc)
+        ->group($publicRoutes);
+}
 
 // SEO
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

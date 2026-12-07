@@ -50,7 +50,7 @@
     @if($comps->count() > 1)
         <div class="picker">
             @foreach($comps as $c)
-                <a class="chip {{ $c === $code ? 'on' : '' }}" href="{{ route('table', ['comp' => $c]) }}">
+                <a class="chip {{ $c === $code ? 'on' : '' }}" href="{{ \App\Support\Loc::route('table', ['comp' => $c]) }}">
                     {{ \App\Models\Standing::compName($c) }}
                 </a>
             @endforeach
@@ -61,7 +61,7 @@
     @if($seasons->count() > 1)
         <div class="picker">
             @foreach($seasons as $s)
-                <a class="chip {{ $s === $season ? 'on' : '' }}" href="{{ route('table', ['comp' => $code, 'season' => $s]) }}">{{ $s }}/{{ substr((string)($s + 1), 2) }}</a>
+                <a class="chip {{ $s === $season ? 'on' : '' }}" href="{{ \App\Support\Loc::route('table', ['comp' => $code, 'season' => $s]) }}">{{ $s }}/{{ substr((string)($s + 1), 2) }}</a>
             @endforeach
         </div>
     @endif

@@ -5,7 +5,7 @@
         'title'       => $post->title . ' — LiverpoolIn',
         'description' => $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->body), 160),
         'image'       => $post->image_url,
-        'canonical'   => route('posts.show', $post),
+        'canonical'   => \App\Support\Loc::route('posts.show', $post),
         'ogType'      => 'article',
     ])
     <style>
@@ -44,7 +44,7 @@
         'image'    => $post->image_url ? [$post->image_url] : [],
         'author'   => ['@type' => 'Organization', 'name' => $post->author ?: 'LiverpoolIn'],
         'publisher'=> ['@type' => 'Organization', 'name' => 'LiverpoolIn'],
-        'mainEntityOfPage' => route('posts.show', $post),
+        'mainEntityOfPage' => \App\Support\Loc::route('posts.show', $post),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
     </script>
 </head>
@@ -57,7 +57,7 @@
         @if($post->image_url)<div class="hero"><img src="{{ $post->image_url }}" alt="{{ $post->title }}"></div>@endif
         <div class="abody">
             @if($post->category)
-                <a href="{{ route('category', $post->category->slug) }}">
+                <a href="{{ \App\Support\Loc::route('category', $post->category->slug) }}">
                     <span class="tag" style="background:{{ $post->category->color }}">{{ $post->category->name }}</span>
                 </a>
             @else
@@ -77,7 +77,7 @@
         </div>
     </article>
 
-    <a class="back" href="{{ route('posts.index') }}">{{ __('site.posts.back') }}</a>
+    <a class="back" href="{{ \App\Support\Loc::route('posts.index') }}">{{ __('site.posts.back') }}</a>
 </div>
 
 @include('public.partials.footer')

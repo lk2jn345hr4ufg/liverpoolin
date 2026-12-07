@@ -2,50 +2,40 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Loc;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Cookie;
 
 /**
- * Язык публичной части сайта.
+ * Мова публічної частини береться з адреси:
+ *   /fixtures      → ru (основна)
+ *   /uk/fixtures   → uk
+ *   /kk/fixtures   → kk
+ * Мова передається параметром middleware у routes/web.php: SetLocale::class . ':uk'.
  *
- * Порядок: ?lang=xx в адресе → cookie «locale» → язык браузера → основной (ru).
- * ?lang= запоминается в cookie на год, поэтому дальше по сайту язык сохраняется.
+ * Жодних автоматичних редиректів за мовою браузера чи cookie — кожна мовна версія
+ * має свій постійний URL, і пошукові системи бачать саме його (рекомендація Google).
+ * Старі адреси з ?lang=xx (попередня версія сайту) перенаправляються 301 на нові.
  */
 class SetLocale
 {
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next, ?string $locale = null)
     {
-        $supported = array_keys(config('locales.supported', []));
-        $default   = config('locales.default', 'ru');
-
-        $fromQuery = $request->query('lang');
-        $locale = in_array($fromQuery, $supported, true) ? $fromQuery : null;
-
-        if ($locale) {
-            Cookie::queue('locale', $locale, 60 * 24 * 365);
-        } else {
-            $cookie = $request->cookie('locale');
-            $locale = in_array($cookie, $supported, true) ? $cookie : $this->fromBrowser($request, $supported, $default);
-        }
+        $supported = Loc::all();
+        $locale = in_array($locale, $supported, true) ? $locale : Loc::default();
 
         App::setLocale($locale);
         Carbon::setLocale($locale);
 
-        return $next($request);
-    }
+        $legacy = $request->query('lang');
+        if ($request->isMethod('GET') && $legacy !== null) {
+            $target = in_array($legacy, $supported, true) ? $legacy : $locale;
 
-    private function fromBrowser(Request $request, array $supported, string $default): string
-    {
-        foreach ($request->getLanguages() as $lang) {
-            $code = strtolower(substr($lang, 0, 2));
-            if (in_array($code, $supported, true)) {
-                return $code;
-            }
+            return redirect()->to(Loc::current($target), 301);
         }
 
-        return $default;
+        return $next($request);
     }
 }

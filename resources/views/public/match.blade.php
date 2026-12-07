@@ -83,7 +83,7 @@
 
 <div class="page">
     <div class="crumbs">
-        <a href="{{ route('fixtures') }}">{{ __('site.nav.fixtures') }}</a> ·
+        <a href="{{ \App\Support\Loc::route('fixtures') }}">{{ __('site.nav.fixtures') }}</a> ·
         {{ $f->competitionName() }}
     </div>
 

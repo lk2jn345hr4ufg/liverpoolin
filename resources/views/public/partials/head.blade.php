@@ -9,9 +9,8 @@
     $pageDesc  = \Illuminate\Support\Str::limit(trim(strip_tags($pageDesc)), 200);
     $locCurrent = app()->getLocale();
     $locDefault = config('locales.default', 'ru');
-    $locBase    = $canonical ?? url()->current();
-    // Для неосновного языка канонический адрес содержит ?lang=, чтобы поисковики индексировали каждую версию.
-    $canonical  = $locCurrent === $locDefault ? $locBase : $locBase . '?lang=' . $locCurrent;
+    // Кожна мова має власний URL: /…, /uk/…, /kk/…  Канонічний — поточною мовою, без службових параметрів.
+    $canonical  = $canonical ?? \App\Support\Loc::current($locCurrent, false);
 @endphp
 
 <meta charset="utf-8">
@@ -21,9 +20,9 @@
 <meta name="description" content="{{ $pageDesc }}">
 <link rel="canonical" href="{{ $canonical }}">
 @foreach(config('locales.supported') as $code => $loc)
-<link rel="alternate" hreflang="{{ $code }}" href="{{ $code === $locDefault ? $locBase : $locBase . '?lang=' . $code }}">
+<link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Loc::current($code, false) }}">
 @endforeach
-<link rel="alternate" hreflang="x-default" href="{{ $locBase }}">
+<link rel="alternate" hreflang="x-default" href="{{ \App\Support\Loc::current($locDefault, false) }}">
 
 {{-- Open Graph --}}
 <meta property="og:type" content="{{ ($ogType ?? null) ?: 'website' }}">

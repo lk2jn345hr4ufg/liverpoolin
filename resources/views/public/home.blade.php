@@ -88,14 +88,14 @@
         @else
             <span class="match">{{ __('site.home.match_tbc') }}</span>
         @endif
-        <a class="more" href="{{ route('fixtures') }}">{{ __('site.home.all_matches') }}</a>
+        <a class="more" href="{{ \App\Support\Loc::route('fixtures') }}">{{ __('site.home.all_matches') }}</a>
     </div>
 </div>
 
 <main class="wrap">
     <section class="hero">
         @if($featured)
-            <a class="splash" href="{{ route('article.show', $featured) }}">
+            <a class="splash" href="{{ \App\Support\Loc::route('article.show', $featured) }}">
                 @if($featured->image_url)<div class="ph"></div><img src="{{ $featured->image_url }}" alt="">@else<div class="ph"></div>@endif
                 <div class="scrim"></div>
                 <div class="in">
@@ -128,7 +128,7 @@
     <section class="dash">
         {{-- Расписание --}}
         <div class="panel">
-            <div class="ph"><h2>{{ __('site.home.schedule') }}</h2><a href="{{ route('fixtures') }}">{{ __('site.home.all') }}</a></div>
+            <div class="ph"><h2>{{ __('site.home.schedule') }}</h2><a href="{{ \App\Support\Loc::route('fixtures') }}">{{ __('site.home.all') }}</a></div>
             <div class="bd">
                 @forelse($upcoming as $f)
                     <div class="fxrow">
@@ -151,7 +151,7 @@
 
         {{-- Результаты за месяц --}}
         <div class="panel">
-            <div class="ph"><h2>{{ __('site.home.results') }}</h2><a href="{{ route('fixtures', ['range' => 'all']) }}">{{ __('site.home.all') }}</a></div>
+            <div class="ph"><h2>{{ __('site.home.results') }}</h2><a href="{{ \App\Support\Loc::route('fixtures', ['range' => 'all']) }}">{{ __('site.home.all') }}</a></div>
             <div class="bd">
                 @forelse($recentResults as $f)
                     @php $o = $f->outcome(); @endphp
@@ -166,7 +166,7 @@
                             <div class="cp">{{ $f->competitionName() }}</div>
                         </div>
                         <a class="sc {{ $o === 'win' ? 'w' : ($o === 'draw' ? 'd' : 'l') }}"
-                           href="{{ route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">
+                           href="{{ \App\Support\Loc::route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">
                             {{ $f->home_score }}:{{ $f->away_score }}
                         </a>
                     </div>
@@ -178,7 +178,7 @@
 
         {{-- Таблица АПЛ --}}
         <div class="panel">
-            <div class="ph"><h2>{{ __('site.home.pl_table') }}</h2><a href="{{ route('table') }}">{{ __('site.home.all_table') }}</a></div>
+            <div class="ph"><h2>{{ __('site.home.pl_table') }}</h2><a href="{{ \App\Support\Loc::route('table') }}">{{ __('site.home.all_table') }}</a></div>
             <div class="bd scroll">
                 @if($standings->isNotEmpty())
                     <table class="mini">
@@ -205,7 +205,7 @@
         {{-- Таблица Лиги чемпионов --}}
         @if($clStandings->isNotEmpty())
             <div class="panel">
-                <div class="ph"><h2>{{ __('site.home.cl') }}</h2><a href="{{ route('table', ['comp' => 'CL']) }}">{{ __('site.home.all_table') }}</a></div>
+                <div class="ph"><h2>{{ __('site.home.cl') }}</h2><a href="{{ \App\Support\Loc::route('table', ['comp' => 'CL']) }}">{{ __('site.home.all_table') }}</a></div>
                 <div class="bd scroll">
                     <table class="mini">
                         <thead><tr><th class="pos">#</th><th class="tm">{{ __('site.home.club') }}</th><th>{{ __('site.home.col_p') }}</th><th>{{ __('site.home.col_gd') }}</th><th>{{ __('site.home.col_pts') }}</th></tr></thead>
@@ -233,7 +233,7 @@
             @if($articles->isNotEmpty())
                 <div class="grid">
                     @foreach($articles as $a)
-                        <a class="story" href="{{ route('article.show', $a) }}">
+                        <a class="story" href="{{ \App\Support\Loc::route('article.show', $a) }}">
                             <div class="thumb">
                                 @if($a->image_url)<img src="{{ $a->image_url }}" alt="">@else<span class="mark">LFC</span>@endif
                                 @if($a->category)
@@ -269,7 +269,7 @@
                         </div>
                     @endforeach
                 </div>
-                <a class="allfx" href="{{ route('fixtures') }}">{{ __('site.home.full_schedule') }}</a>
+                <a class="allfx" href="{{ \App\Support\Loc::route('fixtures') }}">{{ __('site.home.full_schedule') }}</a>
             @else
                 <div class="empty">{{ __('site.home.none_planned') }}</div>
             @endif

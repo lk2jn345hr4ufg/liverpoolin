@@ -97,12 +97,12 @@
         @endphp
         <div class="cal">
             <div class="presets">
-                <a class="chip {{ $isDefault ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $p3)) }}">{{ __('site.fixtures.preset_3m') }}</a>
-                <a class="chip {{ $curFrom === $pMonth['from'] && $curTo === $pMonth['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pMonth)) }}">{{ __('site.fixtures.preset_month') }}</a>
-                <a class="chip {{ $curFrom === $pPast['from'] && $curTo === $pPast['to'] ? 'on' : '' }}" href="{{ route('fixtures', array_merge(['comp' => $activeComp], $pPast)) }}">{{ __('site.fixtures.preset_past') }}</a>
-                <a class="chip {{ $isAll ? 'on' : '' }}" href="{{ route('fixtures', ['comp' => $activeComp, 'range' => 'all']) }}">{{ __('site.fixtures.preset_season') }}</a>
+                <a class="chip {{ $isDefault ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', array_merge(['comp' => $activeComp], $p3)) }}">{{ __('site.fixtures.preset_3m') }}</a>
+                <a class="chip {{ $curFrom === $pMonth['from'] && $curTo === $pMonth['to'] ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', array_merge(['comp' => $activeComp], $pMonth)) }}">{{ __('site.fixtures.preset_month') }}</a>
+                <a class="chip {{ $curFrom === $pPast['from'] && $curTo === $pPast['to'] ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', array_merge(['comp' => $activeComp], $pPast)) }}">{{ __('site.fixtures.preset_past') }}</a>
+                <a class="chip {{ $isAll ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', ['comp' => $activeComp, 'range' => 'all']) }}">{{ __('site.fixtures.preset_season') }}</a>
             </div>
-            <form method="get" action="{{ route('fixtures') }}">
+            <form method="get" action="{{ \App\Support\Loc::route('fixtures') }}">
                 @if($activeComp)<input type="hidden" name="comp" value="{{ $activeComp }}">@endif
                 <div class="fld"><label for="from">{{ __('site.fixtures.from') }}</label><input type="date" id="from" name="from" value="{{ $curFrom ?: $fromDate->toDateString() }}"></div>
                 <div class="fld"><label for="to">{{ __('site.fixtures.to') }}</label><input type="date" id="to" name="to" value="{{ $curTo ?: $toDate->toDateString() }}"></div>
@@ -118,13 +118,13 @@
             $older = $idx < $seasons->count() - 1 ? $seasons[$idx + 1] : null;
         @endphp
         <div class="seasonnav">
-            <a class="arrow {{ $older === null ? 'off' : '' }}" href="{{ $older !== null ? route('fixtures.international', ['season' => $older, 'comp' => $activeComp]) : '#' }}">‹</a>
+            <a class="arrow {{ $older === null ? 'off' : '' }}" href="{{ $older !== null ? \App\Support\Loc::route('fixtures.international', ['season' => $older, 'comp' => $activeComp]) : '#' }}">‹</a>
             <span class="cur">{{ $activeSeason }}/{{ substr((string)($activeSeason + 1), 2) }}</span>
-            <a class="arrow {{ $newer === null ? 'off' : '' }}" href="{{ $newer !== null ? route('fixtures.international', ['season' => $newer, 'comp' => $activeComp]) : '#' }}">›</a>
+            <a class="arrow {{ $newer === null ? 'off' : '' }}" href="{{ $newer !== null ? \App\Support\Loc::route('fixtures.international', ['season' => $newer, 'comp' => $activeComp]) : '#' }}">›</a>
             @if($seasons->count() > 1)
                 <span class="pick">
                     @foreach($seasons as $s)
-                        <a class="chip {{ $s === $activeSeason ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $s, 'comp' => $activeComp]) }}">{{ $s }}/{{ substr((string)($s + 1), 2) }}</a>
+                        <a class="chip {{ $s === $activeSeason ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures.international', ['season' => $s, 'comp' => $activeComp]) }}">{{ $s }}/{{ substr((string)($s + 1), 2) }}</a>
                     @endforeach
                 </span>
             @endif
@@ -145,18 +145,18 @@
 
     @if($isIntl && $intlComps->count() > 1)
         <div class="filters">
-            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason]) }}">{{ __('site.fixtures.all_comps') }}</a>
+            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures.international', ['season' => $activeSeason]) }}">{{ __('site.fixtures.all_comps') }}</a>
             @foreach($intlComps as $c)
-                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures.international', ['season' => $activeSeason, 'comp' => $c]) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
+                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures.international', ['season' => $activeSeason, 'comp' => $c]) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
             @endforeach
         </div>
     @endif
 
     @if(! $isIntl && count($competitions))
         <div class="filters">
-            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ __('site.fixtures.all_comps') }}</a>
+            <a class="chip {{ empty($activeComp) ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', array_filter(['from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ __('site.fixtures.all_comps') }}</a>
             @foreach($competitions as $c)
-                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ route('fixtures', array_filter(['comp' => $c, 'from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
+                <a class="chip {{ $activeComp === $c ? 'on' : '' }}" href="{{ \App\Support\Loc::route('fixtures', array_filter(['comp' => $c, 'from' => request('from'), 'to' => request('to'), 'range' => request('range')])) }}">{{ \App\Models\Fixture::compLabel($c) }}</a>
             @endforeach
         </div>
     @endif
@@ -183,7 +183,7 @@
                         <div class="teams">
                             <span class="t {{ $f->isHome() ? 'us' : '' }}">{{ $f->home_team }}</span>
                             @if($f->hasResult())
-                                <a class="sc" href="{{ route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">{{ $f->home_score }}:{{ $f->away_score }}</a>
+                                <a class="sc" href="{{ \App\Support\Loc::route('match.show', $f->matchSlug()) }}" title="{{ __('site.home.match_stats') }}">{{ $f->home_score }}:{{ $f->away_score }}</a>
                             @else
                                 <span class="vs">—</span>
                             @endif
@@ -197,7 +197,7 @@
 
                     <div class="side">
                         @if($f->hasResult())
-                            <a class="statlink" href="{{ route('match.show', $f->matchSlug()) }}">{{ __('site.fixtures.stats_link') }}</a>
+                            <a class="statlink" href="{{ \App\Support\Loc::route('match.show', $f->matchSlug()) }}">{{ __('site.fixtures.stats_link') }}</a>
                         @else
                             <div class="kick">@include('public.partials.kickoff', ['f' => $f])</div>
                         @endif

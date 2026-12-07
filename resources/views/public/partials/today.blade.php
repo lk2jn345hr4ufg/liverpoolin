@@ -42,7 +42,7 @@
         <h2>{{ __('site.today.title') }}</h2>
         <span class="date">{{ now(config('venues.today_timezone', 'Europe/London'))->isoFormat('dd, D MMMM') }}</span>
         <span class="rule"></span>
-        <a href="{{ route('fixtures') }}">{{ __('site.today.schedule') }}</a>
+        <a href="{{ \App\Support\Loc::route('fixtures') }}">{{ __('site.today.schedule') }}</a>
     </div>
 
     @if($todayMatches->isEmpty())
@@ -52,7 +52,7 @@
                 {{ __('site.today.next') }} <strong>{{ $nextFixture->home_team }} — {{ $nextFixture->away_team }}</strong>,
                 {{ $nextFixture->venueKickoff()?->isoFormat('dd, D MMMM') }}.
             @endif
-            <a href="{{ route('fixtures') }}" style="color:var(--red);font-weight:700">{{ __('site.today.schedule') }}</a>
+            <a href="{{ \App\Support\Loc::route('fixtures') }}" style="color:var(--red);font-weight:700">{{ __('site.today.schedule') }}</a>
         </div>
     @else
         <div class="groups">

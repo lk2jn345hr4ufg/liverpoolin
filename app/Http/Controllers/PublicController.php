@@ -148,7 +148,7 @@ class PublicController extends Controller
         abort_unless($article->status === 'published', 404);
 
         if ($slug !== $article->getRouteKey()) {
-            return redirect()->route('article.show', $article, 301);
+            return redirect()->to(\App\Support\Loc::route('article.show', $article), 301);
         }
 
         $article->load('category');
@@ -357,7 +357,7 @@ class PublicController extends Controller
 
         // Канонический адрес — 301 со старого/неполного слага.
         if ($slug !== $f->matchSlug()) {
-            return redirect()->route('match.show', $f->matchSlug(), 301);
+            return redirect()->to(\App\Support\Loc::route('match.show', $f->matchSlug()), 301);
         }
 
         $s = $f->stats ?? [];
