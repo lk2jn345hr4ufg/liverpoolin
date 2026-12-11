@@ -17,6 +17,7 @@ class SettingController extends Controller
             'hasKey'        => filled(Setting::get('gemini_api_key')),
             'hasFdKey'      => filled(Setting::get('football_data_key')),
             'fdTeamId'      => Setting::get('football_data_team_id', '64'),
+            'translateOnEdit' => Setting::get('translate_on_edit', '1'),
         ]);
     }
 
@@ -28,9 +29,11 @@ class SettingController extends Controller
             'gemini_api_key'       => 'nullable|string|max:200',
             'football_data_key'    => 'nullable|string|max:200',
             'football_data_team_id'=> 'nullable|integer|min:1|max:999999',
+            'translate_on_edit'    => 'nullable|in:0,1',
         ]);
 
         Setting::set('edit_prompt', $data['edit_prompt']);
+        Setting::set('translate_on_edit', $data['translate_on_edit'] ?? '0');
         Setting::set('gemini_model', trim($data['gemini_model']));
 
         // Keys are only overwritten when a new value is typed (blank = keep).

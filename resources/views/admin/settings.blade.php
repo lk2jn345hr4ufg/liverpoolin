@@ -42,6 +42,16 @@
             <p class="muted">Добавляется к каждой статье перед отправкой в Gemini.
             Требуйте строгий JSON <code>{"title","content"}</code>. Категорию система запрашивает отдельно — её трогать не нужно.</p>
             <textarea name="edit_prompt" style="min-height:280px">{{ old('edit_prompt', $prompt) }}</textarea>
+
+            <input type="hidden" name="translate_on_edit" value="0">
+            <label style="margin-top:14px;display:flex;gap:8px;align-items:center;font-weight:600">
+                <input type="checkbox" name="translate_on_edit" value="1" style="width:auto"
+                       @checked((string) old('translate_on_edit', $translateOnEdit) === '1')>
+                Сразу переводить на украинский и казахский при рерайте
+            </label>
+            <p class="muted" style="margin:4px 0 0">Gemini в том же запросе возвращает русскую версию и переводы УКР/ҚАЗ.
+                Ответ длиннее и чуть медленнее, но новость появляется на всех языках сразу. Если перевод не пришёл —
+                его доделает автоперевод (раздел «Переводы»). Свой промпт менять не нужно: формат ответа система добавляет сама.</p>
         </div>
 
         <button class="btn primary">Сохранить настройки</button>

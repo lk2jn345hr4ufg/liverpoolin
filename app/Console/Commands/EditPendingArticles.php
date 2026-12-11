@@ -27,17 +27,10 @@ class EditPendingArticles extends Command
             try {
                 $result = $editor->edit($article->original_title, $article->original_content ?? '');
 
-                $article->update([
-                    'edited_title'   => $result['title'],
-                    'edited_content' => $result['content'],
-                    'category_id'    => $result['category_id'],
-                    'status'         => 'edited',
-                    'edited_at'      => now(),
-                    'edit_error'     => null,
-                ]);
+                $langs = $article->applyAiEdit($result);
 
                 $cat = $article->fresh()->category?->name ?? 'без категории';
-                $this->info("  -> edited [{$cat}]");
+                $this->info("  -> edited [{$cat}]" . ($langs ? ' + ' . implode(', ', $langs) : ''));
             } catch (\Throwable $e) {
                 $article->update(['status' => 'failed', 'edit_error' => $e->getMessage()]);
                 $this->error("  -> failed: {$e->getMessage()}");

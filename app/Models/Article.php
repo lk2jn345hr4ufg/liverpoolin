@@ -132,4 +132,31 @@ class Article extends Model
     {
         return $q->where('status', 'scraped');
     }
+
+    /**
+     * Сохранить результат рерайта Gemini (+ переводы, если пришли в том же ответе).
+     * Возвращает список языков, для которых сохранён перевод.
+     */
+    public function applyAiEdit(array $result): array
+    {
+        $this->update([
+            'edited_title'   => $result['title'],
+            'edited_content' => $result['content'],
+            'category_id'    => $result['category_id'],
+            'status'         => 'edited',
+            'edited_at'      => now(),
+            'edit_error'     => null,
+        ]);
+
+        $fields = array_keys(self::TRANSLATABLE);
+        $saved  = [];
+
+        foreach ($result['translations'] ?? [] as $locale => $values) {
+            // Отпечаток считается от только что сохранённого русского текста → перевод сразу «актуален».
+            $this->setTranslation($locale, $values, $fields);
+            $saved[] = $locale;
+        }
+
+        return $saved;
+    }
 }

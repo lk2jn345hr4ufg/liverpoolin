@@ -50,11 +50,36 @@ class GeminiEditor
         }
     }
 
+    /** Названия языков для промпта перевода. */
+    private const LANG_NAMES = [
+        'uk' => 'украинский (українська мова)',
+        'kk' => 'казахский (қазақ тілі, кириллица)',
+    ];
+
     /**
-     * @return array{title:string, content:string, category_id:?int}
+     * Языки, на которые переводить сразу при рерайте (Админка → Настройки).
+     * По умолчанию — все из config/locales.php → translate_to.
      */
-    public function edit(string $sourceTitle, string $sourceBody): array
+    public static function translateOnEditLocales(): array
     {
+        if ((string) Setting::get('translate_on_edit', '1') !== '1') {
+            return [];
+        }
+
+        return array_values(array_intersect(
+            config('locales.translate_to', ['uk', 'kk']),
+            array_keys(self::LANG_NAMES)
+        ));
+    }
+
+    /**
+     * @param  string[]  $translateTo  языки, на которые сразу перевести переписанный текст (uk, kk)
+     * @return array{title:string, content:string, category_id:?int, translations: array<string, array{title:string, content:string}>}
+     */
+    public function edit(string $sourceTitle, string $sourceBody, ?array $translateTo = null): array
+    {
+        $translateTo ??= self::translateOnEditLocales();
+
         $prompt = Setting::get('edit_prompt', 'Rewrite the following news in your own words.');
 
         // Append the category instruction. Kept out of the editable prompt so
@@ -67,23 +92,48 @@ class GeminiEditor
 --- КАТЕГОРИИ ---
 Выбери ОДНУ наиболее подходящую категорию из списка ниже и верни её slug в поле "category".
 {$categories}
-
-Формат ответа — СТРОГО JSON без markdown:
-{"title": "...", "content": "...", "category": "slug-из-списка"}
 TXT;
+
+        // Переводы — в том же запросе: переводится уже готовый (переписанный) русский текст.
+        $translateTo = array_values(array_intersect($translateTo, array_keys(self::LANG_NAMES)));
+        $translationInstruction = '';
+        $format = ['title' => '...', 'content' => '...'];
+        if ($categories !== '') {
+            $format['category'] = 'slug-из-списка';
+        }
+
+        if ($translateTo) {
+            $langs = implode("\n", array_map(fn ($l) => "- \"$l\": " . self::LANG_NAMES[$l], $translateTo));
+            $translationInstruction = <<<TXT
+
+
+--- ПЕРЕВОДЫ ---
+После того как напишешь русскую версию (title, content), переведи ИМЕННО ЕЁ на языки:
+{$langs}
+Переводи естественно, как для спортивного сайта на этом языке: ничего не добавляй и не сокращай,
+имена игроков и клубов — как принято в СМИ на этом языке, абзацы и разметку сохраняй, числа и счёт не меняй.
+Положи переводы в поле "translations".
+TXT;
+            $format['translations'] = array_fill_keys($translateTo, ['title' => '...', 'content' => '...']);
+        }
+
+        $formatInstruction = "\n\nФормат ответа — СТРОГО JSON без markdown:\n"
+            . json_encode($format, JSON_UNESCAPED_UNICODE);
 
         $userContent = $prompt
             . "\n\n--- SOURCE TITLE ---\n" . $sourceTitle
             . "\n\n--- SOURCE BODY ---\n" . $sourceBody
-            . $categoryInstruction;
+            . $categoryInstruction
+            . $translationInstruction
+            . $formatInstruction;
 
         $endpoint = sprintf(
             'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
             $this->model
         );
 
-        $response = Http::timeout(60)
-            ->retry(2, 1500)
+        $response = Http::timeout($translateTo ? 150 : 60)
+            ->retry(2, 3000)
             ->withHeaders(['x-goog-api-key' => $this->apiKey])
             ->post($endpoint, [
                 'contents' => [[
@@ -106,10 +156,10 @@ TXT;
             throw new RuntimeException('Gemini returned an empty response.');
         }
 
-        return $this->parse($text, $sourceTitle);
+        return $this->parse($text, $sourceTitle, $translateTo);
     }
 
-    private function parse(string $text, string $fallbackTitle): array
+    private function parse(string $text, string $fallbackTitle, array $translateTo = []): array
     {
         $clean = trim($text);
         $clean = preg_replace('/^```(?:json)?/i', '', $clean);
@@ -122,6 +172,7 @@ TXT;
                 'title'       => trim($data['title'] ?? $fallbackTitle),
                 'content'     => trim($data['content']),
                 'category_id' => $this->resolveCategory($data['category'] ?? null),
+                'translations' => $this->parseTranslations($data['translations'] ?? null, $translateTo),
             ];
         }
 
@@ -129,7 +180,28 @@ TXT;
             'title'       => $fallbackTitle,
             'content'     => trim($text),
             'category_id' => null,
+            'translations' => [],
         ];
+    }
+
+    /** Берём только полные переводы (и заголовок, и текст). Недостающие языки потом доделает content:translate. */
+    private function parseTranslations(mixed $raw, array $translateTo): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($translateTo as $l) {
+            $title   = $raw[$l]['title'] ?? null;
+            $content = $raw[$l]['content'] ?? null;
+
+            if (is_string($title) && is_string($content) && trim($title) !== '' && trim($content) !== '') {
+                $out[$l] = ['title' => trim($title), 'content' => trim($content)];
+            }
+        }
+
+        return $out;
     }
 
     /**

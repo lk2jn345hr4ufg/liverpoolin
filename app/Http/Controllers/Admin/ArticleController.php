@@ -41,16 +41,11 @@ class ArticleController extends Controller
         try {
             $result = $editor->edit($article->original_title, $article->original_content ?? '');
 
-            $article->update([
-                'edited_title'   => $result['title'],
-                'edited_content' => $result['content'],
-                'category_id'    => $result['category_id'],
-                'status'         => 'edited',
-                'edited_at'      => now(),
-                'edit_error'     => null,
-            ]);
+            @set_time_limit(240);
+            $langs = $article->applyAiEdit($result);
 
-            return back()->with('ok', 'Статья переписана ИИ.');
+            return back()->with('ok', 'Статья переписана ИИ.'
+                . ($langs ? ' Переводы: ' . mb_strtoupper(implode(', ', $langs)) . '.' : ''));
         } catch (\Throwable $e) {
             $article->update(['status' => 'failed', 'edit_error' => $e->getMessage()]);
 
