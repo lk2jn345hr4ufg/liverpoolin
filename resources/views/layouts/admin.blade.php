@@ -57,6 +57,7 @@
         <div class="grp">Контент</div>
         <a href="{{ route('admin.articles') }}" class="{{ str_starts_with($r,'admin.articles')?'active':'' }}">Новости</a>
         <a href="{{ route('admin.posts') }}" class="{{ str_starts_with($r,'admin.posts')?'active':'' }}">Статьи</a>
+        <a href="{{ route('admin.translations') }}" class="{{ str_starts_with($r,'admin.translations')?'active':'' }}">Переводы (УКР / ҚАЗ)</a>
         <a href="{{ route('admin.categories') }}" class="{{ str_starts_with($r,'admin.categories')?'active':'' }}">Категории</a>
 
         <div class="grp">Данные</div>

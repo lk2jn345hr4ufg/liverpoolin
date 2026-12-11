@@ -48,12 +48,46 @@ trait HasTranslations
         return $t && ($t['src'] ?? null) === $this->translationSourceHash($fields);
     }
 
-    public function setTranslation(string $locale, array $values, array $fields): void
+    public function setTranslation(string $locale, array $values, array $fields, bool $manual = false): void
     {
         $all = $this->getTranslationsArray();
-        $all[$locale] = $values + ['src' => $this->translationSourceHash($fields)];
+        $all[$locale] = $values + ['src' => $this->translationSourceHash($fields)] + ($manual ? ['manual' => true] : []);
 
         // Пишем сырой JSON в обход аксессоров — без событий saving (слаг не меняется).
         $this->forceFill(['translations' => json_encode($all, JSON_UNESCAPED_UNICODE)])->saveQuietly();
+    }
+
+    /** Перевод на язык (без служебного 'src'), или []. */
+    public function getTranslation(string $locale): array
+    {
+        $t = $this->getTranslationsArray()[$locale] ?? [];
+        unset($t['src'], $t['manual']);
+
+        return $t;
+    }
+
+    /** 'fresh' — актуален, 'stale' — русский текст менялся после перевода, 'none' — перевода нет. */
+    public function translationStatus(string $locale, array $fields): string
+    {
+        $t = $this->getTranslationsArray()[$locale] ?? null;
+
+        if (! $t || ! array_filter(array_diff_key($t, ['src' => 1, 'manual' => 1]), 'filled')) {
+            return 'none';
+        }
+
+        return ($t['src'] ?? null) === $this->translationSourceHash($fields) ? 'fresh' : 'stale';
+    }
+
+    public function isManualTranslation(string $locale): bool
+    {
+        return (bool) ($this->getTranslationsArray()[$locale]['manual'] ?? false);
+    }
+
+    public function forgetTranslation(string $locale): void
+    {
+        $all = $this->getTranslationsArray();
+        unset($all[$locale]);
+
+        $this->forceFill(['translations' => $all ? json_encode($all, JSON_UNESCAPED_UNICODE) : null])->saveQuietly();
     }
 }

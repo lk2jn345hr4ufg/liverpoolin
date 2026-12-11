@@ -14,6 +14,10 @@
     </style>
 
     <a class="btn ghost" href="{{ route('admin.posts') }}">← К списку</a>
+    @if($post->exists)
+        <a class="btn ghost" href="{{ route('admin.translations.edit', ['post', $post->id]) }}">🌐 Переводы</a>
+        @include('admin.partials.tr_badges', ['item' => $post, 'type' => 'post'])
+    @endif
     <h1>{{ $post->exists ? 'Редактирование статьи' : 'Новая статья' }}
         @if($post->exists)
             <span class="badge {{ $post->status === 'published' ? 'published' : 'scraped' }}" style="font-size:11px;vertical-align:middle">

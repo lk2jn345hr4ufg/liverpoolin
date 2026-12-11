@@ -9,7 +9,7 @@
 
     <div class="card">
         <table>
-            <thead><tr><th>Заголовок</th><th>Категория</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead>
+            <thead><tr><th>Заголовок</th><th>Категория</th><th>Статус</th><th>Дата</th><th>Переводы</th><th>Действия</th></tr></thead>
             <tbody>
             @forelse($posts as $p)
                 <tr>
@@ -32,6 +32,7 @@
                         </span>
                     </td>
                     <td class="muted">{{ $p->published_at?->isoFormat('D MMM YYYY') ?? $p->created_at->isoFormat('D MMM YYYY') }}</td>
+                    <td>@include('admin.partials.tr_badges', ['item' => $p, 'type' => 'post'])</td>
                     <td>
                         <a class="btn primary" href="{{ route('admin.posts.edit', $p) }}">✎ Редактировать</a>
                         @if($p->isPublished())
@@ -51,7 +52,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="muted">Статей пока нет. Нажмите «Новая статья».</td></tr>
+                <tr><td colspan="6" class="muted">Статей пока нет. Нажмите «Новая статья».</td></tr>
             @endforelse
             </tbody>
         </table>

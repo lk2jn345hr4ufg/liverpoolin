@@ -3,6 +3,8 @@
 
 @section('content')
     <a class="btn ghost" href="{{ route('admin.articles') }}">← Назад</a>
+    <a class="btn ghost" href="{{ route('admin.translations.edit', ['article', $article->id]) }}">🌐 Переводы</a>
+    @include('admin.partials.tr_badges', ['item' => $article, 'type' => 'article'])
     <h1>Проверка и редактирование <span class="badge {{ $article->status }}">{{ $article->status }}</span></h1>
 
     <div class="card">

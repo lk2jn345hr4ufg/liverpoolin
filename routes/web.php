@@ -103,6 +103,18 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::put('api-football', [ApiFootballController::class, 'update'])->name('apifootball.update');
     Route::post('api-football/test', [ApiFootballController::class, 'test'])->name('apifootball.test');
 
+    // Переводы (uk / kk) новостей и статей
+    Route::get('translations', [\App\Http\Controllers\Admin\TranslationController::class, 'index'])->name('translations');
+    Route::post('translations/run', [\App\Http\Controllers\Admin\TranslationController::class, 'runBatch'])->name('translations.run');
+    Route::get('translations/{type}/{id}', [\App\Http\Controllers\Admin\TranslationController::class, 'edit'])
+        ->whereIn('type', ['article', 'post'])->whereNumber('id')->name('translations.edit');
+    Route::post('translations/{type}/{id}/auto', [\App\Http\Controllers\Admin\TranslationController::class, 'auto'])
+        ->whereIn('type', ['article', 'post'])->whereNumber('id')->name('translations.auto');
+    Route::put('translations/{type}/{id}/{locale}', [\App\Http\Controllers\Admin\TranslationController::class, 'update'])
+        ->whereIn('type', ['article', 'post'])->whereNumber('id')->name('translations.update');
+    Route::delete('translations/{type}/{id}/{locale}', [\App\Http\Controllers\Admin\TranslationController::class, 'destroy'])
+        ->whereIn('type', ['article', 'post'])->whereNumber('id')->name('translations.destroy');
+
     Route::get('seo', [SeoController::class, 'edit'])->name('seo');
     Route::put('seo', [SeoController::class, 'update'])->name('seo.update');
 

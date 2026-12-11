@@ -31,7 +31,7 @@
 
     <div class="card">
         <table>
-            <thead><tr><th>Заголовок</th><th>Категория</th><th>Статус</th><th>Действия</th></tr></thead>
+            <thead><tr><th>Заголовок</th><th>Категория</th><th>Статус</th><th>Переводы</th><th>Действия</th></tr></thead>
             <tbody>
             @forelse($articles as $a)
                 <tr>
@@ -44,6 +44,7 @@
                         @endif
                     </td>
                     <td><span class="badge {{ $a->status }}">{{ $a->status }}</span></td>
+                    <td>@include('admin.partials.tr_badges', ['item' => $a, 'type' => 'article'])</td>
                     <td>
                         <a class="btn ghost" href="{{ route('admin.articles.edit', $a) }}">Открыть</a>
                         @if($a->status !== 'published' && $a->canBePublished())
@@ -62,7 +63,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="muted">Пусто. Нажмите «Собрать новости».</td></tr>
+                <tr><td colspan="5" class="muted">Пусто. Нажмите «Собрать новости».</td></tr>
             @endforelse
             </tbody>
         </table>
