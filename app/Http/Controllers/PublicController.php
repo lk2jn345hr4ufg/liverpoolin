@@ -397,7 +397,12 @@ class PublicController extends Controller
             ->map(fn ($label, $key) => $all->where('position_group', $key)->values())
             ->filter(fn ($list) => $list->isNotEmpty());
 
+        // Статистика сезона — из уже загруженных матчей (составы и события).
+        $stats = (new \App\Services\PlayerSeasonStats())->forPlayers($all->where('position_group', '!=', 'coach'));
+
         return view('public.players', array_merge([
+            'stats'       => $stats,
+            'seasonLabel' => \App\Services\PlayerSeasonStats::seasonLabel(),
             'byGroup'    => $byGroup,
             'groups'     => $groups,
             'total'      => $all->where('position_group', '!=', 'coach')->count(),

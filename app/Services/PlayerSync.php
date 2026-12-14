@@ -22,7 +22,7 @@ class PlayerSync
     /** Частицы, по которым имена сопоставлять нельзя. */
     private const STOP_TOKENS = ['van', 'von', 'der', 'den', 'dos', 'das', 'del', 'de', 'da', 'el', 'al', 'junior', 'jr'];
 
-    public function sync(): array
+    public function sync(bool $forceProfiles = false): array
     {
         $seen   = [];
         $report = ['api_football' => 'не подключён', 'football_data' => 'не подключён', 'matched' => 0];
@@ -142,7 +142,108 @@ class PlayerSync
 
         $report['total'] = count($seen);
 
+        /* ---------- 3. Анкеты игроков (API-Football /players) ---------- */
+        $report['profiles'] = $afKeys ? $this->syncProfiles($forceProfiles) : 'пропущено';
+
         return $report;
+    }
+
+    /**
+     * Рост, вес, место рождения, полное имя, травма — из API-Football /players?team=&season=.
+     * 20 игроков на страницу → 2–3 запроса. Обновляется раз в 3 дня (кроме --force),
+     * чтобы не тратить лимит 100 запросов/сутки.
+     * Бесплатный тариф может не открывать текущий сезон — тогда берём предыдущий:
+     * анкетные данные от сезона не зависят.
+     */
+    public function syncProfiles(bool $force = false): string
+    {
+        if (! ApiFootballClient::isConfigured()) {
+            return 'API-Football не подключён';
+        }
+
+        $fresh = Player::where('external_key', 'like', 'af:%')->where('active', true)
+            ->where('profile_synced_at', '>=', now()->subDays(3))->exists();
+
+        if ($fresh && ! $force) {
+            return 'актуальны (обновляются раз в 3 дня)';
+        }
+
+        $api   = new ApiFootballClient();
+        $start = now()->month >= 7 ? now()->year : now()->year - 1;
+        $rows  = [];
+        $usedSeason = null;
+        $lastError = null;
+
+        foreach ([$start, $start - 1, $start - 2] as $season) {
+            try {
+                $page = 1;
+                $rows = [];
+                do {
+                    $json = $api->get('players', [
+                        'team'   => ApiFootballClient::teamId(),
+                        'season' => $season,
+                        'page'   => $page,
+                    ]);
+                    $rows  = array_merge($rows, data_get($json, 'response', []));
+                    $total = (int) data_get($json, 'paging.total', 1);
+                    $page++;
+                } while ($page <= min($total, 4));
+
+                if ($rows) {
+                    $usedSeason = $season;
+                    break;
+                }
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+                // Лимит исчерпан — дальше пробовать бессмысленно.
+                if (str_contains($lastError, 'лимит')) {
+                    break;
+                }
+            }
+        }
+
+        if (! $rows) {
+            return 'нет данных' . ($lastError ? ': ' . $lastError : '');
+        }
+
+        $updated = 0;
+
+        foreach ($rows as $r) {
+            $id = data_get($r, 'player.id');
+            $player = $id ? Player::where('external_key', 'af:' . $id)->first() : null;
+
+            if (! $player) {
+                continue;
+            }
+
+            $full = trim(data_get($r, 'player.firstname', '') . ' ' . data_get($r, 'player.lastname', ''));
+
+            $player->forceFill(array_filter([
+                'full_name'     => $full !== '' ? $full : null,
+                'birth_place'   => data_get($r, 'player.birth.place'),
+                'birth_country' => data_get($r, 'player.birth.country'),
+                'date_of_birth' => $player->date_of_birth ? null : data_get($r, 'player.birth.date'),
+                'nationality'   => $player->nationality ? null : data_get($r, 'player.nationality'),
+                'height_cm'     => $this->cm(data_get($r, 'player.height')),
+                'weight_kg'     => $this->cm(data_get($r, 'player.weight')),
+            ], fn ($v) => $v !== null && $v !== '') + [
+                // Травма актуальна только для текущего сезона.
+                'injured'           => $usedSeason === $start ? (bool) data_get($r, 'player.injured') : null,
+                'profile_synced_at' => now(),
+            ])->save();
+
+            $updated++;
+        }
+
+        return "{$updated} анкет (сезон {$usedSeason})";
+    }
+
+    /** «180 cm» → 180 */
+    private function cm(mixed $v): ?int
+    {
+        $n = (int) preg_replace('/\D+/', '', (string) $v);
+
+        return $n > 0 ? $n : null;
     }
 
     /** Ищет игрока API-Football с общей значимой частью имени. */

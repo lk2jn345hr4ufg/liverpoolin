@@ -32,7 +32,22 @@
         .coach .nm{font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.5px;line-height:1.1}
         .coach .mt{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
 
-        @media(max-width:520px){.squad{grid-template-columns:repeat(2,1fr);gap:12px}}
+        .pl .inj{position:absolute;right:8px;top:8px;background:#fff;color:var(--red);font-size:10.5px;font-weight:800;
+                 text-transform:uppercase;letter-spacing:.5px;padding:3px 7px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+        .pl .st{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:auto}
+        .pl .st div{padding:8px 4px 7px;text-align:center;border-right:1px solid var(--line)}
+        .pl .st div:last-child{border-right:0}
+        .pl .st b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1;color:var(--ink)}
+        .pl .st span{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-top:3px}
+        .pl .st .zero b{color:#c9c0b5}
+        .pl .nost{border-top:1px solid var(--line);margin-top:auto;padding:9px 12px;font-size:11.5px;color:var(--muted);text-align:center}
+        .pl .cards{font-size:11.5px;font-weight:700;color:var(--muted)}
+        .pl .cards i{display:inline-block;width:8px;height:11px;border-radius:1.5px;vertical-align:-1px;margin-right:3px}
+        .pl .cards .y{background:#f5c518} .pl .cards .r{background:var(--red)}
+        .pl .ex{font-size:11.5px;color:var(--muted);line-height:1.45}
+        .snote{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+        @media(max-width:520px){.squad{grid-template-columns:repeat(2,1fr);gap:12px}.pl .st b{font-size:18px}}
     </style>
 </head>
 <body>
@@ -47,6 +62,9 @@
             @if($total) — {{ trans_choice('site.players.count', $total, ['count' => $total]) }}@endif.
             {{ __('site.players.intro2') }}
         </p>
+        @if($stats)
+            <p class="snote">📊 {{ __('site.players.stats_note', ['season' => $seasonLabel]) }}</p>
+        @endif
     </div>
 
     @if($byGroup->isEmpty())
@@ -96,6 +114,7 @@
                                         <span class="ini">{{ $p->number ?: mb_substr($p->displayName(), 0, 1) }}</span>
                                     @endif
                                     @if($p->number)<span class="num">{{ $p->number }}</span>@endif
+                                    @if($p->injured)<span class="inj">🩹 {{ __('site.players.injured') }}</span>@endif
                                 </div>
                                 <div class="bd">
                                     <div class="nm">{{ $p->displayName() }}</div>
@@ -105,7 +124,47 @@
                                             $p->nationalityLabel(),
                                         ])->filter()->implode(' · ') ?: '—' }}
                                     </div>
+                                    @php
+                                        $countries = trans('countries');
+                                        $bCountry = $p->birth_country ? (is_array($countries) ? ($countries[$p->birth_country] ?? $p->birth_country) : $p->birth_country) : null;
+                                        $bPlace = collect([$p->birth_place, $bCountry])->filter()->unique()->implode(', ');
+                                        $phys = collect([
+                                            $p->height_cm ? __('site.players.height', ['n' => $p->height_cm]) : null,
+                                            $p->weight_kg ? __('site.players.weight', ['n' => $p->weight_kg]) : null,
+                                        ])->filter()->implode(' · ');
+                                    @endphp
+                                    @if($p->date_of_birth || $bPlace)
+                                        <div class="ex">🎂 {{ $p->date_of_birth ? $p->date_of_birth->isoFormat('D MMMM YYYY') : '' }}{{ $p->date_of_birth && $bPlace ? ', ' : '' }}{{ $bPlace }}</div>
+                                    @endif
+                                    @if($phys)
+                                        <div class="ex">📏 {{ $phys }}</div>
+                                    @endif
+                                    @if($p->full_name && \Illuminate\Support\Str::lower($p->full_name) !== \Illuminate\Support\Str::lower($p->name))
+                                        <div class="ex" title="{{ __('site.players.full_name', ['name' => $p->full_name]) }}">{{ \Illuminate\Support\Str::limit($p->full_name, 34) }}</div>
+                                    @endif
+                                    @php $s = $stats[$p->id] ?? null; @endphp
+                                    @if($s && ($s['yellow'] || $s['red']))
+                                        <div class="cards" title="{{ __('site.players.cards_t') }}">
+                                            @if($s['yellow'])<i class="y"></i>{{ $s['yellow'] }}@endif
+                                            @if($s['red']) &nbsp;<i class="r"></i>{{ $s['red'] }}@endif
+                                        </div>
+                                    @endif
                                 </div>
+                                @if($stats)
+                                    @if($s && $s['apps'])
+                                        <div class="st">
+                                            <div title="{{ __('site.players.apps_t', ['starts' => $s['starts']]) }}"><b>{{ $s['apps'] }}</b><span>{{ __('site.players.apps') }}</span></div>
+                                            @if($key === 'gk')
+                                                <div class="{{ $s['clean'] ? '' : 'zero' }}" title="{{ __('site.players.clean_t') }}"><b>{{ $s['clean'] }}</b><span>{{ __('site.players.clean') }}</span></div>
+                                            @else
+                                                <div class="{{ $s['goals'] ? '' : 'zero' }}"><b>{{ $s['goals'] }}</b><span>{{ __('site.players.goals') }}</span></div>
+                                            @endif
+                                            <div class="{{ $s['assists'] ? '' : 'zero' }}" title="{{ __('site.players.assists_t') }}"><b>{{ $s['assists'] }}</b><span>{{ __('site.players.assists') }}</span></div>
+                                        </div>
+                                    @else
+                                        <div class="nost">{{ __('site.players.no_stats') }}</div>
+                                    @endif
+                                @endif
                             </div>
                         @endforeach
                     </div>
