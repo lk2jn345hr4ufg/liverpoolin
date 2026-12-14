@@ -33,6 +33,10 @@ $publicRoutes = function () {
     Route::get('/transfers', [PublicController::class, 'transfers'])->name('transfers');
     Route::get('/players', [PublicController::class, 'players'])->name('players');
     Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
+
+    Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
+    Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'send'])
+        ->middleware('throttle:10,1')->name('contact.send');
 };
 
 Route::middleware(\App\Http\Middleware\SetLocale::class . ':' . config('locales.default', 'ru'))
@@ -102,6 +106,13 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('api-football', [ApiFootballController::class, 'index'])->name('apifootball');
     Route::put('api-football', [ApiFootballController::class, 'update'])->name('apifootball.update');
     Route::post('api-football/test', [ApiFootballController::class, 'test'])->name('apifootball.test');
+
+    // Сообщения из формы контактов
+    Route::get('messages', [\App\Http\Controllers\Admin\MessageController::class, 'index'])->name('messages');
+    Route::post('messages/read-all', [\App\Http\Controllers\Admin\MessageController::class, 'readAll'])->name('messages.readAll');
+    Route::get('messages/{message}', [\App\Http\Controllers\Admin\MessageController::class, 'show'])->name('messages.show');
+    Route::post('messages/{message}/toggle', [\App\Http\Controllers\Admin\MessageController::class, 'toggleRead'])->name('messages.toggle');
+    Route::delete('messages/{message}', [\App\Http\Controllers\Admin\MessageController::class, 'destroy'])->name('messages.destroy');
 
     // Переводы (uk / kk) новостей и статей
     Route::get('translations', [\App\Http\Controllers\Admin\TranslationController::class, 'index'])->name('translations');

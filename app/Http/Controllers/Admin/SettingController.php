@@ -18,6 +18,7 @@ class SettingController extends Controller
             'hasFdKey'      => filled(Setting::get('football_data_key')),
             'fdTeamId'      => Setting::get('football_data_team_id', '64'),
             'translateOnEdit' => Setting::get('translate_on_edit', '1'),
+            'contactEmail'    => Setting::get('contact_email', ''),
         ]);
     }
 
@@ -30,7 +31,10 @@ class SettingController extends Controller
             'football_data_key'    => 'nullable|string|max:200',
             'football_data_team_id'=> 'nullable|integer|min:1|max:999999',
             'translate_on_edit'    => 'nullable|in:0,1',
+            'contact_email'        => 'nullable|email|max:190',
         ]);
+
+        Setting::set('contact_email', trim((string) ($data['contact_email'] ?? '')));
 
         Setting::set('edit_prompt', $data['edit_prompt']);
         Setting::set('translate_on_edit', $data['translate_on_edit'] ?? '0');

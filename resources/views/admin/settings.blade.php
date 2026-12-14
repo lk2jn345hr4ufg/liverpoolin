@@ -54,6 +54,14 @@
                 его доделает автоперевод (раздел «Переводы»). Свой промпт менять не нужно: формат ответа система добавляет сама.</p>
         </div>
 
+        <div class="card">
+            <h3>Форма контактов</h3>
+            <label>Email для уведомлений о новых сообщениях</label>
+            <input type="email" name="contact_email" value="{{ old('contact_email', $contactEmail) }}" placeholder="you@example.com">
+            <p class="muted" style="margin:4px 0 0">Сообщения в любом случае сохраняются в разделе «Сообщения».
+                Письмо уходит, только если на сервере настроена почта (MAIL_* в .env).</p>
+        </div>
+
         <button class="btn primary">Сохранить настройки</button>
     </form>
 @endsection

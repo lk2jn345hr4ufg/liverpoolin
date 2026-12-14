@@ -26,6 +26,7 @@ class SitemapController extends Controller
         $urls[] = ['alts' => $alts('table'), 'freq' => 'daily', 'pri' => '0.7'];
         $urls[] = ['alts' => $alts('transfers'), 'freq' => 'daily', 'pri' => '0.6'];
         $urls[] = ['alts' => $alts('players'), 'freq' => 'weekly', 'pri' => '0.7'];
+        $urls[] = ['alts' => $alts('contact'), 'freq' => 'yearly', 'pri' => '0.3'];
 
         foreach (Category::ordered()->get() as $c) {
             $urls[] = ['alts' => $alts('category', $c->slug), 'freq' => 'daily', 'pri' => '0.6'];

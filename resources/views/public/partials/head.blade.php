@@ -98,6 +98,8 @@
     footer .in{max-width:1120px;margin:0 auto;padding:28px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
     footer .ynwa{font-family:var(--display);text-transform:uppercase;color:var(--gold);letter-spacing:1px;font-size:18px}
     footer small{font-size:12px;margin-left:auto}
+    footer .flink{color:#fff;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--gold)}
+    footer .flink:hover{color:var(--gold)}
 
     @media(max-width:820px){.grid{grid-template-columns:1fr}.nav{display:none}.langs{margin-left:auto}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,6 +1,7 @@
 <footer>
     <div class="in">
         <span class="ynwa">You'll never walk alone</span>
+        <a class="flink" href="{{ \App\Support\Loc::route('contact') }}">{{ __('site.nav.contact') }}</a>
         <small>{{ __('site.footer') }}</small>
     </div>
 </footer>
