@@ -40,7 +40,7 @@
             @endforeach
         </div>
 
-        <div class="pager">{{ $articles->links() }}</div>
+        {{ $articles->onEachSide(1)->links('public.partials.pager') }}
     @else
         <div class="empty">{{ __('site.category.empty') }}</div>
     @endif

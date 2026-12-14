@@ -13,12 +13,6 @@
         @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}
         @media(max-width:560px){.grid{grid-template-columns:1fr}}
 
-        .pager{display:flex;gap:6px;flex-wrap:wrap;margin:30px 0 50px;align-items:center;justify-content:center}
-        .pager a,.pager span{font-size:14px;font-weight:700;padding:8px 13px;border:1px solid var(--line);
-             border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none}
-        .pager a:hover{border-color:var(--red);color:var(--red)}
-        .pager .cur{background:var(--red);border-color:var(--red);color:#fff}
-        .pager svg{display:none}
     </style>
 </head>
 <body>
@@ -51,7 +45,7 @@
             @endforeach
         </div>
 
-        <div class="pager">{{ $posts->links() }}</div>
+        {{ $posts->onEachSide(1)->links('public.partials.pager') }}
     @else
         <div class="empty" style="margin-top:26px">
             {{ __('site.posts.empty') }}

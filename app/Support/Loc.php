@@ -99,6 +99,9 @@ class Loc
             if ($query) {
                 $url .= '?' . http_build_query($query);
             }
+        } elseif (($page = (int) request()->query('page')) > 1) {
+            // Страницы пагинации — каждая со своим canonical/hreflang (?page=N), как рекомендует Google.
+            $url .= '?page=' . $page;
         }
 
         return $url;
