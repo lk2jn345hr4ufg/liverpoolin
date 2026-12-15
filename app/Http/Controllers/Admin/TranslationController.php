@@ -198,8 +198,14 @@ class TranslationController extends Controller
             return back()->with('error', 'Gemini вернул неполный перевод. Попробуйте ещё раз.');
         }
 
+        // Кнопка в списке новостей: после всех переводов — сразу опубликовать.
+        $published = $request->boolean('publish')
+            && $item instanceof Article
+            && $item->refresh()->publishIfFullyTranslated();
+
         return back()->with('ok', 'Переведено через Gemini: ' . strtoupper(implode(', ', $done)) . '.'
-            . ($missing ? ' Не удалось: ' . strtoupper(implode(', ', $missing)) . '.' : ''));
+            . ($missing ? ' Не удалось: ' . strtoupper(implode(', ', $missing)) . '.' : '')
+            . ($published ? ' ✅ Опубликовано.' : ''));
     }
 
     public function destroy(string $type, int $id, string $locale)

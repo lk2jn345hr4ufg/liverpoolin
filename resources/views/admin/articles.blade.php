@@ -52,8 +52,9 @@
                                 <form class="inline" method="post" action="{{ route('admin.translations.auto', ['article', $a->id]) }}"
                                       onsubmit="@if($trAllFresh)if(!confirm('Переводы уже актуальны. Перевести заново через Gemini?'))return false;@endif this.querySelector('button').disabled=true;this.querySelector('button').textContent='⏳ Перевожу…';">
                                     @csrf
+                                    <input type="hidden" name="publish" value="1">
                                     <button class="btn ghost" style="white-space:nowrap;padding:4px 9px;font-size:12px"
-                                            title="Перевести через Gemini на все языки (УКР, ҚАЗ) и сохранить">🌐 Перевести</button>
+                                            title="Перевести через Gemini на все языки (УКР, ҚАЗ), сохранить и опубликовать">🌐 Перевести</button>
                                 </form>
                             @else
                                 {{-- Необработанная новость: Gemini переписывает её по-русски и сразу переводит на УКР/ҚАЗ --}}
@@ -61,8 +62,9 @@
                                       onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='⏳ Обрабатываю…';">
                                     @csrf
                                     <input type="hidden" name="translate" value="1">
+                                    <input type="hidden" name="publish" value="1">
                                     <button class="btn ghost" style="white-space:nowrap;padding:4px 9px;font-size:12px"
-                                            title="Переписать через Gemini (РУ) и сразу перевести на УКР и ҚАЗ">🌐 Перевести</button>
+                                            title="Переписать через Gemini (РУ), перевести на УКР и ҚАЗ и опубликовать">🌐 Перевести</button>
                                 </form>
                             @endif
                         </div>

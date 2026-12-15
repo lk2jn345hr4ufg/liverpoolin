@@ -49,8 +49,11 @@ class ArticleController extends Controller
 
             $langs = $article->applyAiEdit($result);
 
+            $published = $request->boolean('publish') && $article->refresh()->publishIfFullyTranslated();
+
             return back()->with('ok', 'Статья переписана ИИ.'
-                . ($langs ? ' Переводы: ' . mb_strtoupper(implode(', ', $langs)) . '.' : ''));
+                . ($langs ? ' Переводы: ' . mb_strtoupper(implode(', ', $langs)) . '.' : '')
+                . ($published ? ' ✅ Опубликовано.' : ($request->boolean('publish') ? ' Не опубликовано: переведены не все языки — нажмите ещё раз.' : '')));
         } catch (\Throwable $e) {
             $article->update(['status' => 'failed', 'edit_error' => $e->getMessage()]);
 

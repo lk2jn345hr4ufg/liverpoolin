@@ -159,4 +159,26 @@ class Article extends Model
 
         return $saved;
     }
+
+    /** Переведена ли новость на все языки сайта (переводы актуальны). */
+    public function isFullyTranslated(): bool
+    {
+        $fields = array_keys(self::TRANSLATABLE);
+
+        return collect(config('locales.translate_to', ['uk', 'kk']))
+            ->every(fn ($l) => $this->translationStatus($l, $fields) === 'fresh');
+    }
+
+    /**
+     * Опубликовать, если есть русская версия и все переводы.
+     * Уже опубликованную не трогаем (дата публикации не сбивается).
+     */
+    public function publishIfFullyTranslated(): bool
+    {
+        if ($this->status === 'published' || ! $this->isFullyTranslated()) {
+            return false;
+        }
+
+        return $this->publish();
+    }
 }
