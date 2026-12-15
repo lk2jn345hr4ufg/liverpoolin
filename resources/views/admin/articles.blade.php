@@ -37,8 +37,14 @@
                 <tr>
                     <td>
                         <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-                            <span>{{ \Illuminate\Support\Str::limit($a->displayTitle() ?: $a->original_title, 50) }}</span>
-                            @if(filled($a->getRawOriginal('edited_title')) && filled($a->getRawOriginal('edited_content')))
+                            @php $isEdited = filled($a->getRawOriginal('edited_title')) && filled($a->getRawOriginal('edited_content')); @endphp
+                            <span>
+                                {{ \Illuminate\Support\Str::limit($isEdited ? $a->getRawOriginal('edited_title') : $a->original_title, 60) }}
+                                @unless($isEdited)
+                                    <span class="muted" style="font-size:11px;white-space:nowrap" title="Новость ещё не обработана — показан заголовок источника">· оригинал</span>
+                                @endunless
+                            </span>
+                            @if($isEdited)
                                 @php
                                     $trAllFresh = collect(config('locales.translate_to', ['uk', 'kk']))
                                         ->every(fn ($l) => $a->translationStatus($l, array_keys($a::TRANSLATABLE)) === 'fresh');
@@ -50,7 +56,14 @@
                                             title="Перевести через Gemini на все языки (УКР, ҚАЗ) и сохранить">🌐 Перевести</button>
                                 </form>
                             @else
-                                <span class="muted" style="font-size:11px;white-space:nowrap" title="Сначала обработайте новость через Gemini — переводится русская версия">нет текста</span>
+                                {{-- Необработанная новость: Gemini переписывает её по-русски и сразу переводит на УКР/ҚАЗ --}}
+                                <form class="inline" method="post" action="{{ route('admin.articles.aiEdit', $a) }}"
+                                      onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='⏳ Обрабатываю…';">
+                                    @csrf
+                                    <input type="hidden" name="translate" value="1">
+                                    <button class="btn ghost" style="white-space:nowrap;padding:4px 9px;font-size:12px"
+                                            title="Переписать через Gemini (РУ) и сразу перевести на УКР и ҚАЗ">🌐 Перевести</button>
+                                </form>
                             @endif
                         </div>
                     </td>

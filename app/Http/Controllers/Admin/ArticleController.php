@@ -36,12 +36,17 @@ class ArticleController extends Controller
     }
 
     /** Manually (re)run this article through Gemini. */
-    public function aiEdit(Article $article, GeminiEditor $editor)
+    public function aiEdit(Request $request, Article $article, GeminiEditor $editor)
     {
-        try {
-            $result = $editor->edit($article->original_title, $article->original_content ?? '');
+        @set_time_limit(240);
 
-            @set_time_limit(240);
+        try {
+            // Кнопка «🌐 Перевести» в списке: переписать и сразу перевести на все языки,
+            // даже если в настройках автоперевод при рерайте выключен.
+            $locales = $request->boolean('translate') ? config('locales.translate_to', ['uk', 'kk']) : null;
+
+            $result = $editor->edit($article->original_title, $article->original_content ?? '', $locales);
+
             $langs = $article->applyAiEdit($result);
 
             return back()->with('ok', 'Статья переписана ИИ.'

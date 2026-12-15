@@ -118,7 +118,7 @@ class Article extends Model
 
     public function displayTitle(): string
     {
-        return $this->edited_title ?: '[unedited]';
+        return $this->edited_title ?: (string) $this->original_title;
     }
 
     /* -------- Scopes -------- */
