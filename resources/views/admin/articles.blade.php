@@ -35,7 +35,25 @@
             <tbody>
             @forelse($articles as $a)
                 <tr>
-                    <td>{{ \Illuminate\Support\Str::limit($a->displayTitle() ?: $a->original_title, 50) }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+                            <span>{{ \Illuminate\Support\Str::limit($a->displayTitle() ?: $a->original_title, 50) }}</span>
+                            @if(filled($a->getRawOriginal('edited_title')) && filled($a->getRawOriginal('edited_content')))
+                                @php
+                                    $trAllFresh = collect(config('locales.translate_to', ['uk', 'kk']))
+                                        ->every(fn ($l) => $a->translationStatus($l, array_keys($a::TRANSLATABLE)) === 'fresh');
+                                @endphp
+                                <form class="inline" method="post" action="{{ route('admin.translations.auto', ['article', $a->id]) }}"
+                                      onsubmit="@if($trAllFresh)if(!confirm('Переводы уже актуальны. Перевести заново через Gemini?'))return false;@endif this.querySelector('button').disabled=true;this.querySelector('button').textContent='⏳ Перевожу…';">
+                                    @csrf
+                                    <button class="btn ghost" style="white-space:nowrap;padding:4px 9px;font-size:12px"
+                                            title="Перевести через Gemini на все языки (УКР, ҚАЗ) и сохранить">🌐 Перевести</button>
+                                </form>
+                            @else
+                                <span class="muted" style="font-size:11px;white-space:nowrap" title="Сначала обработайте новость через Gemini — переводится русская версия">нет текста</span>
+                            @endif
+                        </div>
+                    </td>
                     <td>
                         @if($a->category)
                             <span class="badge" style="background:{{ $a->category->color }};color:#fff">{{ $a->category->name }}</span>
