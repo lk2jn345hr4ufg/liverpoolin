@@ -29,6 +29,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <title>{{ $pageTitle }}</title>
 
 <meta name="description" content="{{ $pageDesc }}">
+@php
+    // Отфильтрованные варианты страниц (турнир, диапазон дат) не индексируем,
+    // но ссылки с них поисковик пусть обходит.
+    $noindexParams = ['from', 'to', 'comp'];
+    $robots = $robots ?? (collect($noindexParams)->contains(fn ($p) => request()->filled($p)) ? 'noindex, follow' : null);
+@endphp
+@if($robots)
+<meta name="robots" content="{{ $robots }}">
+@endif
 <link rel="canonical" href="{{ $canonical }}">
 @foreach(config('locales.supported') as $code => $loc)
 <link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Loc::current($code, false) }}">
