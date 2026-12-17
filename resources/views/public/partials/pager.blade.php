@@ -1,5 +1,16 @@
 {{-- Пагинация в стиле сайта. Использование: {{ $items->links('public.partials.pager') }} --}}
 @if ($paginator->hasPages())
+    @php
+        // Первая страница — без ?page=1 (иначе дубль адреса для поисковиков).
+        $pageUrl = function (?string $url) {
+            if ($url === null) {
+                return null;
+            }
+            $u = preg_replace('/([?&])page=1(?=&|$)/', '$1', $url);
+            $u = str_replace(['?&', '&&'], ['?', '&'], $u);
+            return rtrim($u, '?&');
+        };
+    @endphp
     @once
     <style>
         .lp-pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:34px 0 50px}
@@ -24,7 +35,7 @@
         @if ($paginator->onFirstPage())
             <span class="nav dis" aria-disabled="true">← <span class="t">{{ __('site.pager.prev') }}</span></span>
         @else
-            <a class="nav" href="{{ $paginator->previousPageUrl() }}" rel="prev">← <span class="t">{{ __('site.pager.prev') }}</span></a>
+            <a class="nav" href="{{ $pageUrl($paginator->previousPageUrl()) }}" rel="prev">← <span class="t">{{ __('site.pager.prev') }}</span></a>
         @endif
 
         @foreach ($elements as $element)
@@ -38,7 +49,7 @@
                     @if ($page == $paginator->currentPage())
                         <span class="num cur" aria-current="page">{{ $page }}</span>
                     @else
-                        <a class="num {{ $edge ? 'edge' : '' }}" href="{{ $url }}">{{ $page }}</a>
+                        <a class="num {{ $edge ? 'edge' : '' }}" href="{{ $pageUrl($url) }}">{{ $page }}</a>
                     @endif
                 @endforeach
             @endif

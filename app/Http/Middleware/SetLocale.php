@@ -36,6 +36,17 @@ class SetLocale
             return redirect()->to(Loc::current($target), 301);
         }
 
+        // ?page=1, ?page=0, ?page=abc → 301 на адрес без page (первая страница одна).
+        if ($request->isMethod('GET') && $request->query->has('page')) {
+            $page = $request->query('page');
+
+            if (! is_string($page) || ! ctype_digit($page) || (int) $page <= 1) {
+                $query = collect($request->query())->except('page')->all();
+
+                return redirect()->to($request->url() . ($query ? '?' . http_build_query($query) : ''), 301);
+            }
+        }
+
         return $next($request);
     }
 }
