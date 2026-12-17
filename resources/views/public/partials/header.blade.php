@@ -1,4 +1,11 @@
 {{-- Шапка + панель категорий. Ожидает $categories и $activeCat (slug|null). --}}
+@php $gtmId = \App\Models\Setting::gtmId(); @endphp
+@if($gtmId)
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmId }}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+@endif
 <header class="masthead">
     <div class="bar">
         <a class="logo" href="{{ \App\Support\Loc::route('home') }}"><b>Liverpool</b><span>In</span></a>

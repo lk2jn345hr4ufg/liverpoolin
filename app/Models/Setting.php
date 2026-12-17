@@ -22,4 +22,26 @@ class Setting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value]);
         Cache::forget("setting.$key");
     }
+
+    /**
+     * ID контейнера Google Tag Manager для публичных страниц (Админка → Настройки).
+     * Пустая строка в настройках = отключено. Локально (APP_ENV=local) не подключается,
+     * чтобы ваши тестовые заходы не попадали в статистику.
+     */
+    public static function gtmId(): ?string
+    {
+        if (app()->environment('local')) {
+            return null;
+        }
+
+        try {
+            $id = static::get('gtm_id', 'GTM-K25RR92G');
+        } catch (\Throwable $e) {
+            $id = 'GTM-K25RR92G';
+        }
+
+        $id = strtoupper(trim((string) $id));
+
+        return preg_match('/^GTM-[A-Z0-9]{4,12}$/', $id) ? $id : null;
+    }
 }

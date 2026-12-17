@@ -55,6 +55,15 @@
         </div>
 
         <div class="card">
+            <h3>Аналитика</h3>
+            <label>Google Tag Manager — ID контейнера</label>
+            <input name="gtm_id" value="{{ old('gtm_id', $gtmId) }}" placeholder="GTM-XXXXXXX" style="max-width:240px">
+            <p class="muted" style="margin:4px 0 0">Подключается на всех публичных страницах (РУ/УКР/ҚАЗ), в админке — нет.
+                Оставьте поле пустым, чтобы отключить. На локальном сайте (Herd) не загружается.
+                Google Analytics 4 и прочие теги настраиваются уже внутри GTM.</p>
+        </div>
+
+        <div class="card">
             <h3>Форма контактов</h3>
             <label>Email для уведомлений о новых сообщениях</label>
             <input type="email" name="contact_email" value="{{ old('contact_email', $contactEmail) }}" placeholder="you@example.com">

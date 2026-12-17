@@ -19,6 +19,7 @@ class SettingController extends Controller
             'fdTeamId'      => Setting::get('football_data_team_id', '64'),
             'translateOnEdit' => Setting::get('translate_on_edit', '1'),
             'contactEmail'    => Setting::get('contact_email', ''),
+            'gtmId'           => Setting::get('gtm_id', 'GTM-K25RR92G'),
         ]);
     }
 
@@ -32,7 +33,12 @@ class SettingController extends Controller
             'football_data_team_id'=> 'nullable|integer|min:1|max:999999',
             'translate_on_edit'    => 'nullable|in:0,1',
             'contact_email'        => 'nullable|email|max:190',
+            'gtm_id'               => ['nullable', 'regex:/^\s*GTM-[A-Za-z0-9]{4,12}\s*$/'],
+        ], [
+            'gtm_id.regex' => 'ID Google Tag Manager должен выглядеть как GTM-XXXXXXX.',
         ]);
+
+        Setting::set('gtm_id', strtoupper(trim((string) ($data['gtm_id'] ?? ''))));
 
         Setting::set('contact_email', trim((string) ($data['contact_email'] ?? '')));
 
