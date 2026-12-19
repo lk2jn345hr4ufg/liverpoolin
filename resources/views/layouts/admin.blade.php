@@ -58,6 +58,10 @@
         <a href="{{ route('admin.articles') }}" class="{{ str_starts_with($r,'admin.articles')?'active':'' }}">Новости</a>
         <a href="{{ route('admin.posts') }}" class="{{ str_starts_with($r,'admin.posts')?'active':'' }}">Статьи</a>
         <a href="{{ route('admin.translations') }}" class="{{ str_starts_with($r,'admin.translations')?'active':'' }}">Переводы (УКР / ҚАЗ)</a>
+        @php $pendingCmts = \App\Models\Comment::pendingCount(); @endphp
+        <a href="{{ route('admin.comments') }}" class="{{ str_starts_with($r,'admin.comments')?'active':'' }}">Комментарии
+            @if($pendingCmts)<span style="background:#f59e0b;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">{{ $pendingCmts }}</span>@endif
+        </a>
         @php $unreadMsgs = \App\Models\ContactMessage::unreadCount(); @endphp
         <a href="{{ route('admin.messages') }}" class="{{ str_starts_with($r,'admin.messages')?'active':'' }}">Сообщения
             @if($unreadMsgs)<span style="background:#c8102e;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">{{ $unreadMsgs }}</span>@endif

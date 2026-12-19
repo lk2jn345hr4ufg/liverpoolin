@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Article extends Model
 {
-    use HasTranslations;
+    use HasTranslations, \App\Models\Concerns\HasComments;
 
     /** Поля, которые Gemini переводит на другие языки сайта. */
     public const TRANSLATABLE = ['edited_title' => 'title', 'edited_content' => 'content'];

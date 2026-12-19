@@ -70,6 +70,8 @@
         </div>
     </article>
 
+    @include('public.partials.comments', ['item' => $article, 'type' => 'article'])
+
     <a class="back" href="{{ \App\Support\Loc::route('home') }}">{{ __('site.article.back') }}</a>
 </div>
 

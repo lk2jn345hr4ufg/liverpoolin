@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
-    use HasTranslations;
+    use HasTranslations, \App\Models\Concerns\HasComments;
 
     public const TRANSLATABLE = ['title' => 'title', 'excerpt' => 'excerpt', 'body' => 'body'];
 

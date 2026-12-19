@@ -34,6 +34,10 @@ $publicRoutes = function () {
     Route::get('/players', [PublicController::class, 'players'])->name('players');
     Route::get('/match/{slug}', [PublicController::class, 'match'])->name('match.show');
 
+    Route::post('/comments/{type}/{id}', [\App\Http\Controllers\CommentController::class, 'store'])
+        ->whereIn('type', ['article', 'post'])->whereNumber('id')
+        ->middleware('throttle:12,1')->name('comments.store');
+
     Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'send'])
         ->middleware('throttle:10,1')->name('contact.send');
@@ -106,6 +110,17 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('api-football', [ApiFootballController::class, 'index'])->name('apifootball');
     Route::put('api-football', [ApiFootballController::class, 'update'])->name('apifootball.update');
     Route::post('api-football/test', [ApiFootballController::class, 'test'])->name('apifootball.test');
+
+    // Комментарии (модерация)
+    Route::get('comments', [\App\Http\Controllers\Admin\CommentController::class, 'index'])->name('comments');
+    Route::post('comments/bulk', [\App\Http\Controllers\Admin\CommentController::class, 'bulk'])->name('comments.bulk');
+    Route::post('comments/purge-spam', [\App\Http\Controllers\Admin\CommentController::class, 'purgeSpam'])->name('comments.purgeSpam');
+    Route::post('comments/{comment}/approve', [\App\Http\Controllers\Admin\CommentController::class, 'approve'])->name('comments.approve');
+    Route::post('comments/{comment}/unapprove', [\App\Http\Controllers\Admin\CommentController::class, 'unapprove'])->name('comments.unapprove');
+    Route::post('comments/{comment}/spam', [\App\Http\Controllers\Admin\CommentController::class, 'spam'])->name('comments.spam');
+    Route::post('comments/{comment}/reply', [\App\Http\Controllers\Admin\CommentController::class, 'reply'])->name('comments.reply');
+    Route::put('comments/{comment}', [\App\Http\Controllers\Admin\CommentController::class, 'update'])->name('comments.update');
+    Route::delete('comments/{comment}', [\App\Http\Controllers\Admin\CommentController::class, 'destroy'])->name('comments.destroy');
 
     // Сообщения из формы контактов
     Route::get('messages', [\App\Http\Controllers\Admin\MessageController::class, 'index'])->name('messages');

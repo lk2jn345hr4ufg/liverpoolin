@@ -77,6 +77,8 @@
         </div>
     </article>
 
+    @include('public.partials.comments', ['item' => $post, 'type' => 'post'])
+
     <a class="back" href="{{ \App\Support\Loc::route('posts.index') }}">{{ __('site.posts.back') }}</a>
 </div>
 

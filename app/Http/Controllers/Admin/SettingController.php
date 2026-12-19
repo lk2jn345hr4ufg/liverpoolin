@@ -20,6 +20,12 @@ class SettingController extends Controller
             'translateOnEdit' => Setting::get('translate_on_edit', '1'),
             'contactEmail'    => Setting::get('contact_email', ''),
             'gtmId'           => Setting::get('gtm_id', 'GTM-K25RR92G'),
+            'commentSettings' => [
+                'comments_enabled'         => (string) Setting::get('comments_enabled', '1'),
+                'comments_trust_returning' => (string) Setting::get('comments_trust_returning', '1'),
+                'comments_notify'          => (string) Setting::get('comments_notify', '1'),
+                'comments_stopwords'       => (string) Setting::get('comments_stopwords', ''),
+            ],
         ]);
     }
 
@@ -33,10 +39,19 @@ class SettingController extends Controller
             'football_data_team_id'=> 'nullable|integer|min:1|max:999999',
             'translate_on_edit'    => 'nullable|in:0,1',
             'contact_email'        => 'nullable|email|max:190',
+            'comments_enabled'         => 'nullable|in:0,1',
+            'comments_trust_returning' => 'nullable|in:0,1',
+            'comments_notify'          => 'nullable|in:0,1',
+            'comments_stopwords'       => 'nullable|string|max:2000',
             'gtm_id'               => ['nullable', 'regex:/^\s*GTM-[A-Za-z0-9]{4,12}\s*$/'],
         ], [
             'gtm_id.regex' => 'ID Google Tag Manager должен выглядеть как GTM-XXXXXXX.',
         ]);
+
+        foreach (['comments_enabled', 'comments_trust_returning', 'comments_notify'] as $k) {
+            Setting::set($k, $data[$k] ?? '0');
+        }
+        Setting::set('comments_stopwords', trim((string) ($data['comments_stopwords'] ?? '')));
 
         Setting::set('gtm_id', strtoupper(trim((string) ($data['gtm_id'] ?? ''))));
 

@@ -55,6 +55,25 @@
         </div>
 
         <div class="card">
+            <h3>Комментарии</h3>
+            @foreach([
+                'comments_enabled'         => ['Комментарии включены', 'Выключите — форма исчезнет, уже опубликованные комментарии останутся видны.'],
+                'comments_trust_returning' => ['Публиковать без модерации постоянных авторов', 'Если с этим email уже есть одобренный комментарий и в тексте нет ссылок.'],
+                'comments_notify'          => ['Письмо о новых комментариях', 'На email из блока «Форма контактов» (нужна настроенная почта на сервере).'],
+            ] as $k => [$label, $hint])
+                <input type="hidden" name="{{ $k }}" value="0">
+                <label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-weight:600">
+                    <input type="checkbox" name="{{ $k }}" value="1" style="width:auto" @checked((string) old($k, $commentSettings[$k]) === '1')>
+                    {{ $label }}
+                </label>
+                <p class="muted" style="margin:2px 0 0 24px">{{ $hint }}</p>
+            @endforeach
+            <label style="margin-top:12px">Стоп-слова (через запятую) — такие комментарии сразу уходят в спам</label>
+            <input name="comments_stopwords" value="{{ old('comments_stopwords', $commentSettings['comments_stopwords']) }}" placeholder="казино, ставки, viagra">
+            <p class="muted" style="margin:4px 0 0">Комментарии с 3+ ссылками тоже уходят в спам автоматически.</p>
+        </div>
+
+        <div class="card">
             <h3>Аналитика</h3>
             <label>Google Tag Manager — ID контейнера</label>
             <input name="gtm_id" value="{{ old('gtm_id', $gtmId) }}" placeholder="GTM-XXXXXXX" style="max-width:240px">
